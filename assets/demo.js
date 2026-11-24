@@ -1,14 +1,18 @@
-/* Interactive demo of the Investment app: same demo data and splitting rules as the app
-   (DemoData.kt, Rules.kt, Portfolio.kt). Everything stays in this page; nothing is saved. */
+/* Interactive demo of the Investment app. Same example data as the app's Demo build
+   (DemoData.kt) and the same rules (Rules.kt, Portfolio.kt, Shares.kt, Reminders.kt).
+   Everything stays in this page; nothing is saved or sent anywhere. */
 (function () {
   'use strict';
   var root = document.getElementById('demo-app');
   if (!root) return;
 
+  var VERSION = 'v1.0.0(build 19)';
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment';
   var COLORS = ['#2A78D6', '#EB6834', '#1BAF7A', '#EDA100', '#E87BA4'];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var TAKA = 100;
 
+  // ---------- dates and numbers ----------
   var today = new Date();
   var NOW = today.getFullYear() * 12 + today.getMonth(); // month index: year*12 + month(0-11)
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -16,45 +20,80 @@
   var TODAY = iso(NOW, today.getDate());
   function ymOf(isoDate) { var p = isoDate.split('-'); return +p[0] * 12 + (+p[1] - 1); }
   function mName(ym) { return MONTHS[ym % 12] + ' ' + Math.floor(ym / 12); }
+  function day(isoDate) { var p = isoDate.split('-'); return (+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0]; }
+  function addDays(isoDate, n) { var d = new Date(isoDate + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function period(a, b) {
+    if (a === b) return mName(a);
+    if (Math.floor(a / 12) === Math.floor(b / 12)) return MONTHS[a % 12] + '-' + MONTHS[b % 12] + ' ' + Math.floor(a / 12);
+    return mName(a) + '-' + mName(b);
+  }
+  function monthsBetween(isoDate) { return Math.max(1, NOW - ymOf(isoDate) + 1); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-
   function money(paisa, decimals) {
     if (decimals === undefined) decimals = true;
     var neg = paisa < 0, v = Math.abs(paisa) / 100;
     var s = v.toLocaleString('en-US', { minimumFractionDigits: decimals ? 2 : 0, maximumFractionDigits: decimals ? 2 : 0 });
     return (neg ? '-' : '') + '৳' + s;
   }
+  function signed(p) { return (p > 0 ? '+' : '') + money(p); }
   function pct(r, d) { return isFinite(r) ? (r * 100).toFixed(d === undefined ? 1 : d) + '%' : '–'; }
-  function short(paisa) {
-    var t = paisa / 100;
-    if (Math.abs(t) >= 1e5) return '৳' + (t / 1e5).toFixed(1).replace(/\.0$/, '') + 'L';
-    if (Math.abs(t) >= 1e3) return '৳' + (t / 1e3).toFixed(1).replace(/\.0$/, '') + 'k';
-    return '৳' + Math.round(t);
-  }
+  function parseAmt(s) { var v = parseFloat(String(s).replace(/[,৳\s]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) : null; }
+  function parseUnits(s) { var v = String(s).replace(/[,\s]/g, ''); return /^\d+$/.test(v) && +v > 0 ? +v : null; }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
-  // ---------- Data ----------
-  var S;
+  // ---------- data (as DemoData.kt) ----------
+  var S, nextId;
+  function id() { return ++nextId; }
   function seed() {
+    nextId = 100;
     S = {
       investors: [{ id: 1, name: 'Arif' }, { id: 2, name: 'Nadia' }, { id: 3, name: 'Samir' }],
-      investments: [{ id: 1, name: 'Bus-DEMO-0001' }, { id: 2, name: 'Bus-DEMO-0002' }],
+      investments: [
+        { id: 1, name: 'Bus-DEMO-0001', type: 'biz', every: 1, payDay: 10, expected: 10500 * TAKA },
+        { id: 2, name: 'Bus-DEMO-0002', type: 'biz', every: 1, payDay: 10, expected: 6500 * TAKA },
+        { id: 3, name: 'BO-DEMO-0001', type: 'shares' },
+      ],
       contributions: [
-        { inv: 1, who: 1, date: iso(NOW - 13, 5), amt: 300000 * TAKA },
-        { inv: 1, who: 2, date: iso(NOW - 13, 18), amt: 200000 * TAKA },
-        { inv: 2, who: 1, date: iso(NOW - 9, 10), amt: 200000 * TAKA },
-        { inv: 2, who: 3, date: iso(NOW - 9, 10), amt: 100000 * TAKA },
-        { inv: 2, who: 2, date: iso(NOW - 6, 14), amt: 100000 * TAKA },
+        { id: 1, inv: 1, who: 1, date: iso(NOW - 13, 5), amt: 300000 * TAKA },
+        { id: 2, inv: 1, who: 2, date: iso(NOW - 13, 18), amt: 200000 * TAKA },
+        { id: 3, inv: 2, who: 1, date: iso(NOW - 9, 10), amt: 200000 * TAKA },
+        { id: 4, inv: 2, who: 3, date: iso(NOW - 9, 10), amt: 100000 * TAKA },
+        { id: 5, inv: 2, who: 2, date: iso(NOW - 6, 14), amt: 100000 * TAKA },
+        { id: 6, inv: 3, who: 2, date: iso(NOW - 7, 3), amt: 80000 * TAKA },
+        { id: 7, inv: 3, who: 3, date: iso(NOW - 7, 3), amt: 40000 * TAKA },
       ],
       returns: [],
+      trades: [
+        { kind: 'BUY', date: iso(NOW - 7, 12), stock: 'GP', units: 150, amt: 42000 * TAKA },
+        { kind: 'BUY', date: iso(NOW - 6, 8), stock: 'SQURPHARMA', units: 60, amt: 13200 * TAKA },
+        { kind: 'BUY', date: iso(NOW - 5, 20), stock: 'WALTONHIL', units: 40, amt: 18400 * TAKA },
+        { kind: 'DIVIDEND', date: iso(NOW - 4, 15), stock: 'GP', units: 0, amt: 3750 * TAKA },
+        { kind: 'BONUS', date: iso(NOW - 3, 6), stock: 'WALTONHIL', units: 4, amt: 0 },
+        { kind: 'SELL', date: iso(NOW - 2, 11), stock: 'SQURPHARMA', units: 30, amt: 7350 * TAKA },
+        { kind: 'DIVIDEND', date: iso(NOW - 2, 24), stock: 'SQURPHARMA', units: 0, amt: 600 * TAKA },
+        { kind: 'FEE', date: iso(NOW - 1, 9), stock: '', units: 0, amt: 450 * TAKA, notes: 'BO annual fee' },
+      ].filter(function (t) { return t.date <= TODAY; }),
     };
+    S.trades.forEach(function (t, i) { t.id = i + 1; t.inv = 3; t.notes = t.notes || ''; });
     var b1 = [9850, 10420, 9310, 11200, 10050, 9780, 10960, 11480, 10240, 9620, 10870, 11150];
     var b2 = [6120, 5840, 6480, 6950, 6210, 5990, 6730, 7040];
-    b1.forEach(function (t, i) { var m = NOW - (12 - i); S.returns.push({ inv: 1, start: m, end: m, date: iso(m + 1, 10), amt: t * TAKA, cap: false }); });
-    b2.forEach(function (t, i) { var m = NOW - (8 - i); S.returns.push({ inv: 2, start: m, end: m, date: iso(m + 1, 10), amt: t * TAKA, cap: false }); });
+    b1.forEach(function (t, i) { var m = NOW - (12 - i); S.returns.push({ inv: 1, start: m, end: m, date: iso(m + 1, 10), amt: t * TAKA, cap: false, notes: '' }); });
+    b2.forEach(function (t, i) { var m = NOW - (8 - i); S.returns.push({ inv: 2, start: m, end: m, date: iso(m + 1, 10), amt: t * TAKA, cap: false, notes: '' }); });
     S.returns = S.returns.filter(function (r) { return r.date <= TODAY; });
+    S.returns.forEach(function (r, i) { r.id = i + 1; });
   }
 
-  // ---------- Rules (as in Rules.kt) ----------
+  // ---------- lookups ----------
+  function find(list, i) { for (var k = 0; k < list.length; k++) if (list[k].id === i) return list[k]; return null; }
+  function nameOf(list, i) { var x = find(list, i); return x ? x.name : '?'; }
+  function color(who) { for (var k = 0; k < S.investors.length; k++) if (S.investors[k].id === who) return COLORS[k % COLORS.length]; return '#999'; }
+  function sw(who) { return '<i class="sw" style="background:' + color(who) + '"></i>'; }
+  function isShares(inv) { var x = find(S.investments, inv); return !!x && x.type === 'shares'; }
+  function closingReturn(inv) { for (var k = 0; k < S.returns.length; k++) if (S.returns[k].inv === inv && S.returns[k].cap) return S.returns[k]; return null; }
+  function isClosed(inv) { return !!closingReturn(inv); }
+  function firstDate(inv) { var d = null; S.contributions.forEach(function (c) { if (c.inv === inv && (!d || c.date < d)) d = c.date; }); return d; }
+
+  // ---------- rules: splitting a return (Rules.kt) ----------
   function capitalOn(inv, date) {
     var caps = {};
     S.contributions.forEach(function (c) { if (c.inv === inv && c.date <= date) caps[c.who] = (caps[c.who] || 0) + c.amt; });
@@ -62,96 +101,187 @@
   }
   function split(inv, date, amt, withCap) {
     var caps = capitalOn(inv, date), ids = Object.keys(caps).map(Number), base = 0;
-    ids.forEach(function (id) { base += caps[id]; });
+    ids.forEach(function (k) { base += caps[k]; });
     if (base <= 0) return null;
     var capBack = withCap ? base : 0, profit = amt - capBack, shares = {}, sum = 0, top = ids[0];
-    ids.forEach(function (id) {
-      var v = profit * caps[id] / base;
-      shares[id] = v >= 0 ? Math.floor(v + 0.5) : -Math.floor(-v + 0.5);
-      sum += shares[id];
-      if (caps[id] > caps[top]) top = id;
+    ids.forEach(function (k) {
+      var v = profit * caps[k] / base;
+      shares[k] = v >= 0 ? Math.floor(v + 0.5) : -Math.floor(-v + 0.5);
+      sum += shares[k];
+      if (caps[k] > caps[top]) top = k;
     });
     if (profit - sum !== 0) shares[top] += profit - sum; // rounding leftover to the largest holder
     return { base: base, capBack: capBack, profit: profit, caps: caps, shares: shares };
   }
-  function isClosed(inv) { return S.returns.some(function (r) { return r.inv === inv && r.cap; }); }
-  function name(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name; return '?'; }
-  function color(id) { for (var i = 0; i < S.investors.length; i++) if (S.investors[i].id === id) return COLORS[i % COLORS.length]; return '#999'; }
 
-  // ---------- Portfolio (as in Portfolio.kt) ----------
-  function portfolio() {
-    var P = { capital: 0, paid: 0, splits: [], byInv: {}, byWho: {}, months: [] };
-    S.contributions.forEach(function (c) {
-      P.capital += c.amt;
-      P.byWho[c.who] = P.byWho[c.who] || { cap: 0, pay: 0 }; P.byWho[c.who].cap += c.amt;
-      P.byInv[c.inv] = P.byInv[c.inv] || { cap: 0, profit: 0 }; P.byInv[c.inv].cap += c.amt;
+  // ---------- share accounts (Shares.kt) ----------
+  function costOf(cost, held, sold) { return Math.round(cost * sold / held); }
+  function book(inv, extraTrades, skipId) {
+    var trades = S.trades.filter(function (t) { return t.inv === inv && t.id !== skipId; }).concat(extraTrades || []);
+    trades.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id; });
+    var units = {}, cost = {}, divs = {}, sold = {}, order = [], events = [], saleProfit = {}, over = null;
+    function touch(s) { if (!(s in units)) { units[s] = 0; cost[s] = 0; divs[s] = 0; sold[s] = 0; order.push(s); } }
+    trades.forEach(function (t) {
+      var s = t.stock;
+      if (t.kind === 'BUY') { touch(s); units[s] += t.units; cost[s] += t.amt; }
+      else if (t.kind === 'BONUS') { touch(s); units[s] += t.units; }
+      else if (t.kind === 'SELL') {
+        touch(s);
+        var held = units[s];
+        if (t.units > held) { if (!over) over = { t: t, held: held }; return; }
+        var out = t.units === held ? cost[s] : costOf(cost[s], held, t.units);
+        units[s] = held - t.units; cost[s] -= out;
+        var gain = t.amt - out; sold[s] += gain; saleProfit[t.id] = gain;
+        if (gain !== 0) events.push({ t: t, profit: gain });
+      } else if (t.kind === 'DIVIDEND') { touch(s); divs[s] += t.amt; events.push({ t: t, profit: t.amt }); }
+      else if (t.kind === 'FEE') events.push({ t: t, profit: -t.amt });
     });
-    var monthMap = {};
-    S.returns.forEach(function (r) {
-      var sp = split(r.inv, r.date, r.amt, r.cap);
-      P.splits.push({ r: r, sp: sp });
-      if (!sp) return;
-      P.paid += sp.profit;
-      P.byInv[r.inv].profit += sp.profit;
-      var n = r.end - r.start + 1;
-      Object.keys(sp.shares).forEach(function (k) {
-        var id = +k;
-        P.byWho[id] = P.byWho[id] || { cap: 0, pay: 0 }; P.byWho[id].pay += sp.shares[id];
-        for (var m = r.start; m <= r.end; m++) { monthMap[m] = monthMap[m] || {}; monthMap[m][id] = (monthMap[m][id] || 0) + sp.shares[id] / n; }
+    var all = order.map(function (s) { return { stock: s, units: units[s], cost: cost[s], dividends: divs[s], saleProfit: sold[s] }; });
+    var B = {
+      trades: trades, events: events, saleProfit: saleProfit, oversell: over,
+      holdings: all.filter(function (h) { return h.units > 0; }).sort(function (a, b) { return b.cost - a.cost; }),
+      soldOut: all.filter(function (h) { return h.units <= 0; }),
+    };
+    function sum(kind) { return trades.filter(function (t) { return t.kind === kind; }).reduce(function (a, t) { return a + t.amt; }, 0); }
+    B.moneyIn = S.contributions.filter(function (c) { return c.inv === inv; }).reduce(function (a, c) { return a + c.amt; }, 0);
+    B.bought = sum('BUY'); B.soldFor = sum('SELL'); B.dividends = sum('DIVIDEND'); B.fees = sum('FEE');
+    B.saleProfitTotal = Object.keys(saleProfit).reduce(function (a, k) { return a + saleProfit[k]; }, 0);
+    B.profit = B.dividends + B.saleProfitTotal - B.fees;
+    B.costHeld = B.holdings.reduce(function (a, h) { return a + h.cost; }, 0);
+    B.cash = B.moneyIn - B.bought + B.soldFor - B.fees; // dividends are paid to the bank, not the BO account
+    B.unitsOf = function (s) { for (var k = 0; k < B.holdings.length; k++) if (B.holdings[k].stock === s) return B.holdings[k].units; return 0; };
+    return B;
+  }
+  function stockKey(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, ' '); }
+  var KIND = { BUY: 'Buy', SELL: 'Sell', BONUS: 'Bonus', DIVIDEND: 'Dividend', FEE: 'Fee' };
+  function tradeLabel(t) { return KIND[t.kind] + (t.stock ? ' · ' + t.stock : ''); }
+
+  // All returns, including each share account's dividends, sale profit and fees as a one-month return.
+  function allReturns() {
+    var out = S.returns.slice();
+    S.investments.forEach(function (i) {
+      if (i.type !== 'shares') return;
+      book(i.id).events.forEach(function (e) {
+        var m = ymOf(e.t.date);
+        out.push({ id: -e.t.id, inv: i.id, start: m, end: m, date: e.t.date, amt: e.profit, cap: false, notes: tradeLabel(e.t), share: true });
       });
     });
-    var keys = Object.keys(monthMap).map(Number);
-    if (keys.length) {
-      var lo = Math.min.apply(null, keys), hi = Math.max.apply(null, keys);
-      for (var m = lo; m <= hi; m++) P.months.push({ ym: m, by: monthMap[m] || {} });
-    }
-    P.splits.sort(function (a, b) { return a.r.date < b.r.date ? 1 : -1; });
+    return out;
+  }
+
+  // ---------- portfolio (Portfolio.kt) ----------
+  function portfolio() {
+    var P = { capital: 0, paid: 0, splits: [], byInv: {}, byWho: {}, months: [], invMonths: {}, count: 0 };
+    S.investments.forEach(function (i) { P.byInv[i.id] = { cap: 0, profit: 0, by: {}, pay: {} }; });
+    S.investors.forEach(function (v) { P.byWho[v.id] = { cap: 0, pay: 0 }; });
+    S.contributions.forEach(function (c) {
+      P.capital += c.amt; P.byWho[c.who].cap += c.amt;
+      P.byInv[c.inv].cap += c.amt; P.byInv[c.inv].by[c.who] = (P.byInv[c.inv].by[c.who] || 0) + c.amt;
+    });
+    var monthMap = {};
+    allReturns().forEach(function (r) {
+      var sp = split(r.inv, r.date, r.amt, r.cap);
+      P.splits.push({ r: r, sp: sp }); P.count++;
+      if (!sp) return;
+      P.paid += sp.profit; P.byInv[r.inv].profit += sp.profit;
+      var n = r.end - r.start + 1;
+      Object.keys(sp.shares).forEach(function (k) {
+        var w = +k;
+        P.byWho[w].pay += sp.shares[w];
+        P.byInv[r.inv].pay[w] = (P.byInv[r.inv].pay[w] || 0) + sp.shares[w];
+        for (var m = r.start; m <= r.end; m++) {
+          monthMap[m] = monthMap[m] || {}; monthMap[m][w] = (monthMap[m][w] || 0) + sp.shares[w] / n;
+          var im = P.invMonths[r.inv] = P.invMonths[r.inv] || {}; im[m] = im[m] || {}; im[m][w] = (im[m][w] || 0) + sp.shares[w] / n;
+        }
+      });
+    });
+    P.months = monthList(monthMap);
+    P.splits.sort(function (a, b) { return a.r.date < b.r.date ? 1 : a.r.date > b.r.date ? -1 : b.r.id - a.r.id; });
     return P;
   }
+  function monthList(map) {
+    var keys = Object.keys(map).map(Number), out = [];
+    if (!keys.length) return out;
+    var lo = Math.min.apply(null, keys), hi = Math.max.apply(null, keys);
+    for (var m = lo; m <= hi; m++) out.push({ ym: m, by: map[m] || {} });
+    return out;
+  }
   function total(by) { var t = 0; for (var k in by) t += by[k]; return t; }
-  function periods(P, kind) {
+  function periods(months, kind, onlyWho) {
     var groups = {}, order = [];
-    P.months.forEach(function (m) {
-      var y = Math.floor(m.ym / 12), mo = m.ym % 12;
-      var key = kind === 'm' ? m.ym : kind === 'h' ? y * 12 + (mo < 6 ? 0 : 6) : y * 12;
+    months.forEach(function (m) {
+      var y = Math.floor(m.ym / 12), mo = m.ym % 12, key;
+      if (kind === 'm') key = m.ym;
+      else if (kind === 'h') key = y * 12 + (mo < 6 ? 0 : 6);
+      else if (kind === 'y') key = y * 12;
+      else key = (mo >= 6 ? y : y - 1) * 12 + 6; // fiscal year 1 Jul – 30 Jun
       if (!groups[key]) { groups[key] = {}; order.push(key); }
-      for (var id in m.by) groups[key][id] = (groups[key][id] || 0) + m.by[id];
+      for (var w in m.by) if (!onlyWho || +w === onlyWho) groups[key][w] = (groups[key][w] || 0) + m.by[w];
     });
     return order.sort(function (a, b) { return b - a; }).map(function (key) {
-      var y = Math.floor(key / 12), label = kind === 'm' ? mName(key) : kind === 'h' ? (key % 12 === 0 ? 'Jan–Jun ' : 'Jul–Dec ') + y : String(y);
-      var by = {}; for (var id in groups[key]) by[id] = Math.round(groups[key][id]);
+      var y = Math.floor(key / 12), label;
+      if (kind === 'm') label = mName(key);
+      else if (kind === 'h') label = (key % 12 === 0 ? 'Jan-Jun ' : 'Jul-Dec ') + y;
+      else if (kind === 'y') label = String(y);
+      else label = 'FY ' + y + '-' + pad((y + 1) % 100);
+      var by = {}; for (var w in groups[key]) by[w] = Math.round(groups[key][w]);
       return { label: label, by: by, total: total(by) };
     });
   }
 
-  // ---------- UI state ----------
-  var tab = 'dash', kind = 'h', bar = null, showAll = false, toastTimer = null;
-  var form, cform;
-  function resetForms() {
-    form = { inv: 2, month: NOW - 1, amt: '19,800', cap: false, date: TODAY };
-    cform = { who: 1, inv: 'new', amt: '50,000', date: TODAY, newWho: '', newInv: 'Shop-DEMO-0001' };
+  // ---------- return schedule (Reminders.kt) ----------
+  function nextDue(inv) {
+    var x = find(S.investments, inv);
+    if (!x || x.type === 'shares' || !x.every || isClosed(inv)) return null;
+    var lastEnd = null;
+    S.returns.forEach(function (r) { if (r.inv === inv && (lastEnd === null || r.end > lastEnd)) lastEnd = r.end; });
+    if (lastEnd === null) { var f = firstDate(inv); if (!f) return null; lastEnd = ymOf(f); }
+    var from = lastEnd + 1, to = lastEnd + x.every, dueDate = iso(to + 1, Math.min(x.payDay, 28));
+    var state = TODAY < dueDate ? 'Upcoming' : TODAY <= addDays(dueDate, 7) ? 'Due' : 'Overdue';
+    return { inv: x, from: from, to: to, date: dueDate, state: state };
   }
-  resetForms();
+  function dueChip(d) { return '<span class="d-pill ' + (d.state === 'Overdue' ? 'bad' : d.state === 'Due' ? 'warn' : '') + '">' + d.state + '</span>'; }
+
+  // ---------- UI state ----------
+  var stack, tab, kind, bar, showAll, toastTimer, dialog, theme, prefs, splashOn, filt, accTab, detKind, schedEdit;
+  var form, cform, tform;
+  function resetUi() {
+    stack = ['main']; tab = 'dash'; kind = 'h'; bar = null; showAll = false; dialog = null; accTab = 'hold'; detKind = 'y'; schedEdit = null;
+    filt = { q: '', inv: 0, who: 0, status: '' };
+    prefs = { autoBackup: true, reminders: true, summary: true, widget: false, lock: false, rated: false };
+    form = { inv: 2, from: NOW - 1, to: NOW - 1, amt: '19,800', cap: false, date: TODAY, notes: '' };
+    cform = { who: 1, inv: 'new', amt: '50,000', date: TODAY, newWho: '', newInv: 'Shop-DEMO-0001', type: 'biz' };
+    resetTrade(3);
+  }
+  function resetTrade(acc) { tform = { acc: acc, kind: 'BUY', date: TODAY, stock: '', units: '', amt: '', notes: '' }; }
+  function route() { return stack[stack.length - 1]; }
+  function go(r) { stack.push(r); render(true); }
+  function back() { if (stack.length > 1) stack.pop(); schedEdit = null; render(true); }
 
   function toast(msg) {
     var t = root.querySelector('.d-toast');
     t.textContent = msg; t.classList.add('on');
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2600);
   }
-  function parseAmt(s) { var v = parseFloat(String(s).replace(/[,৳\s]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) : null; }
+  function confirmBox(title, text, okLabel, onOk) { dialog = { title: title, text: text, ok: okLabel, onOk: onOk }; render(); }
 
-  // ---------- Views ----------
+  // ---------- small view helpers ----------
   function tile(label, value, sub) {
     return '<div class="d-tile"><div class="d-tl">' + label + '</div><div class="d-tv">' + value + '</div><div class="d-ts">' + sub + '</div></div>';
   }
-  function legend() {
-    return '<div class="d-legend">' + S.investors.map(function (v, i) {
-      return '<span><i style="background:' + COLORS[i % COLORS.length] + '"></i>' + esc(v.name) + '</span>';
-    }).join('') + '</div>';
+  function card(title, sub, inner) { return '<div class="d-card">' + (title ? '<h4>' + title + '</h4>' : '') + (sub ? '<p class="d-muted">' + sub + '</p>' : '') + inner + '</div>'; }
+  function legend() { return '<div class="d-legend">' + S.investors.map(function (v) { return '<span>' + sw(v.id) + esc(v.name) + '</span>'; }).join('') + '</div>'; }
+  function arow(title, sub, act, extra) {
+    return '<button type="button" class="d-arow" data-act="' + act + '"' + (extra || '') + '><span class="g"><div class="t">' + title + '</div>' +
+      (sub ? '<div class="s">' + sub + '</div>' : '') + '</span><span class="d-chev">›</span></button>';
   }
-  function chart(P) {
-    var months = P.months.slice(-12);
-    if (!months.length) return '<p class="d-muted">No returns yet.</p>';
+  function switchRow(title, sub, key) {
+    return '<button type="button" class="d-arow" data-pref="' + key + '" role="switch" aria-checked="' + !!prefs[key] + '"><span class="g"><div class="t">' + title + '</div>' +
+      (sub ? '<div class="s">' + sub + '</div>' : '') + '</span><span class="d-switch' + (prefs[key] ? ' on' : '') + '"></span></button>';
+  }
+  function chart(months) {
+    months = months.slice(-12);
+    if (!months.length) return '<p class="d-muted">Add a return to see monthly income.</p>';
     var max = 0; months.forEach(function (m) { max = Math.max(max, total(m.by)); });
     max = max || 1;
     var W = 300, H = 130, bw = W / months.length, out = '';
@@ -163,176 +293,591 @@
         out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + color(v.id) + '"' + (bar !== null && bar !== m.ym ? ' opacity=".35"' : '') + '/>';
       });
       out += '<rect class="d-hit" data-bar="' + m.ym + '" x="' + (i * bw) + '" y="0" width="' + bw + '" height="' + (H + 16) + '" fill="transparent"/>';
-      out += '<text x="' + (i * bw + bw / 2) + '" y="' + (H + 12) + '" text-anchor="middle">' + MONTHS[m.ym % 12][0] + '</text>';
+      out += '<text x="' + (i * bw + bw / 2) + '" y="' + (H + 12) + '" text-anchor="middle">' + MONTHS[m.ym % 12] + '</text>';
     });
-    var sel = bar !== null ? months.filter(function (m) { return m.ym === bar; })[0] : months[months.length - 1];
+    var sel = bar !== null ? months.filter(function (m) { return m.ym === bar; })[0] : null;
+    sel = sel || months[months.length - 1];
     var detail = '<div class="d-bar-detail"><b>' + mName(sel.ym) + '</b><b>' + money(Math.round(total(sel.by))) + '</b>' +
-      S.investors.map(function (v) { var a = Math.round(sel.by[v.id] || 0); return a ? '<span><i style="background:' + color(v.id) + '"></i>' + esc(v.name) + '</span><span>' + money(a) + '</span>' : ''; }).join('') + '</div>';
+      S.investors.map(function (v) { var a = Math.round(sel.by[v.id] || 0); return a ? '<span>' + sw(v.id) + esc(v.name) + '</span><span>' + money(a) + '</span>' : ''; }).join('') + '</div>';
     return '<svg class="d-chart" viewBox="0 0 ' + W + ' ' + (H + 16) + '" role="img" aria-label="Monthly income chart">' + out + '</svg>' + detail;
   }
-  function periodPanel(P) {
-    var list = periods(P, kind), shown = showAll ? list : list.slice(0, 4);
-    var seg = [['m', 'Monthly'], ['h', 'Half-yearly'], ['y', 'Yearly']].map(function (k) {
-      return '<button type="button" data-kind="' + k[0] + '" aria-pressed="' + (kind === k[0]) + '">' + k[1] + '</button>';
-    }).join('');
-    var rows = shown.map(function (p) {
-      var idx = list.indexOf(p), prev = list[idx + 1], ch = '';
+  function periodRows(list, limit) {
+    return list.slice(0, limit).map(function (p, idx) {
+      var prev = list[idx + 1], ch = '';
       if (prev && prev.total) {
         var r = (p.total - prev.total) / Math.abs(prev.total);
-        ch = '<small class="' + (r >= 0 ? 'up' : 'down') + '">' + (r >= 0 ? '▲ ' : '▼ ') + pct(Math.abs(r)) + ' vs previous</small>';
+        ch = r === 0 ? '<small>same as previous</small>' : '<small class="' + (r > 0 ? 'up' : 'down') + '">' + (r > 0 ? '▲ ' : '▼ ') + pct(Math.abs(r)) + ' vs previous</small>';
       }
-      var who = S.investors.map(function (v) { var a = p.by[v.id] || 0; return a ? '<span><i style="background:' + color(v.id) + '"></i>' + esc(v.name) + ' ' + money(a) + '</span>' : ''; }).join('');
+      var who = S.investors.map(function (v) { var a = p.by[v.id] || 0; return a ? '<span>' + sw(v.id) + esc(v.name) + ' ' + money(a) + '</span>' : ''; }).join('');
       return '<div class="d-period"><div class="d-prow"><b>' + p.label + '</b><div class="d-pr"><b class="' + (p.total < 0 ? 'down' : 'up') + '">' +
         (p.total < 0 ? 'Loss ' + money(-p.total) : money(p.total)) + '</b>' + ch + '</div></div><div class="d-who">' + who + '</div></div>';
     }).join('');
-    var more = list.length > 4 ? '<button type="button" class="d-link" data-act="more">' + (showAll ? 'Show less' : 'Show all ' + list.length) + '</button>' : '';
-    return '<div class="d-card"><h4>Profit by period</h4><p class="d-muted">Profit or loss in each period, for everyone and per partner.</p>' +
-      '<div class="d-seg">' + seg + '</div>' + (rows || '<p class="d-muted">Add a return to see profit by period.</p>') + more + '</div>';
   }
+  function kindSeg(attr, current) {
+    return '<div class="d-seg">' + [['m', 'Monthly'], ['h', 'Half-yearly'], ['y', 'Yearly'], ['f', 'Fiscal yr']].map(function (k) {
+      return '<button type="button" ' + attr + '="' + k[0] + '" aria-pressed="' + (current === k[0]) + '">' + k[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function logo(play) {
+    var rain = 'M14 10.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM23 9.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM31 15.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM53 10.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM19 21.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM28 27.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM11 23.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM52 26.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM48 36.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM24 34.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM43 47.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM52 46.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6zM18 50.7c0 0-1.35 1.7-1.35 2.6a1.35 1.35 0 0 0 2.7 0c0-.9-1.35-2.6-1.35-2.6z';
+    return '<svg class="d-logo' + (play ? ' play' : '') + '" viewBox="6 6 52 52" role="img" aria-label="Investment logo">' +
+      '<rect x="6" y="6" width="52" height="52" rx="12" fill="#18365D"/>' +
+      '<path class="a-rain" d="' + rain + '" fill="#FFFFFF" fill-opacity="0.75"/>' +
+      '<g class="a-seed"><ellipse cx="12.5" cy="40" rx="3.6" ry="2.5" transform="rotate(-30 12.5 40)" fill="#F2B544"/></g>' +
+      '<path class="a-curve" pathLength="1" d="M13 39C14 50 28 52 33 41S37 27 42 24" fill="none" stroke="#F2B544" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<g class="a-coin"><circle cx="42" cy="24" r="5" fill="#F2B544"/><circle cx="42" cy="24" r="2.4" fill="none" stroke="#18365D" stroke-width="1.4"/></g>' +
+      '<path class="a-leafL" d="M42 18.5c-4 0-7-2.5-7-6.5 4 0 7 2.5 7 6.5z" fill="#F2B544"/>' +
+      '<path class="a-leafR" d="M42 17.5c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z" fill="#F2B544"/></svg>';
+  }
+  function opts(list, sel, filter, label) {
+    return list.filter(filter || function () { return true; }).map(function (x) {
+      return '<option value="' + x.id + '"' + (x.id === sel ? ' selected' : '') + '>' + esc(label ? label(x) : x.name) + '</option>';
+    }).join('');
+  }
+  function invLabel(x) { return x.type === 'shares' ? x.name + ' · Share & Stocks' : x.name; }
+  function newOpt(sel, what) { return '<option value="new"' + (sel === 'new' ? ' selected' : '') + '>+ New ' + what + '</option>'; }
+  function monthOpts(sel) { var o = ''; for (var m = NOW; m >= NOW - 23; m--) o += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + mName(m) + '</option>'; return o; }
+
+  // ---------- Dashboard ----------
   function dashboard() {
     var P = portfolio(), open = S.investments.filter(function (i) { return !isClosed(i.id); }).length, closed = S.investments.length - open;
     var last = P.months[P.months.length - 1];
-    return '<div class="d-tiles">' +
+    var html = '<div class="d-tiles">' +
       tile('Capital invested', money(P.capital, false), open + ' open' + (closed ? ' · ' + closed + ' closed' : '')) +
-      tile('Paid to partners', money(P.paid), S.returns.length + ' returns') +
+      tile('Paid to partners', money(P.paid), plural(P.count, 'return', 'returns')) +
       tile('Cash yield so far', P.capital ? pct(P.paid / P.capital, 2) : '–', 'not annualised') +
-      tile(last ? 'Income, ' + mName(last.ym) : 'Latest income', last ? money(Math.round(total(last.by)), false) : '–', 'latest month') +
-      '</div><div class="d-card"><h4>Monthly income by partner</h4><p class="d-muted">Tap a bar to see its amounts.</p>' + legend() + chart(P) + '</div>' +
-      periodPanel(P);
+      tile(last ? 'Income, ' + mName(last.ym) : 'Latest income', last ? money(Math.round(total(last.by)), false) : '–', 'latest month') + '</div>';
+    var dues = S.investments.map(function (i) { return nextDue(i.id); }).filter(Boolean);
+    if (dues.length) html += card('Expected returns', '', dues.map(function (d) {
+      return '<button type="button" class="d-row" data-open="' + d.inv.id + '"><div><b>' + esc(d.inv.name) + '</b><small>' + period(d.from, d.to) + ' · due ' + day(d.date) +
+        (d.inv.expected ? ' · about ' + money(d.inv.expected, false) : '') + '</small></div>' + dueChip(d) + '</button>';
+    }).join(''));
+    var lm = P.months.filter(function (m) { return m.ym === NOW - 1; })[0];
+    if (lm) {
+      var prevM = P.months.filter(function (m) { return m.ym === NOW - 2; })[0], t = Math.round(total(lm.by)), ch = '';
+      if (prevM && total(prevM.by)) { var r = (t - total(prevM.by)) / Math.abs(total(prevM.by)); ch = '<p class="d-note ' + (r >= 0 ? 'up' : 'down') + '">' + (r >= 0 ? 'Up ' : 'Down ') + pct(Math.abs(r)) + ' on the month before</p>'; }
+      html += card(mName(NOW - 1) + ' summary', 'Also sent as a notification on the 1st of each month.', '<div class="d-kv big"><span>Profit</span><span class="up">' + money(t) + '</span></div>' +
+        S.investors.map(function (v) { var a = Math.round(lm.by[v.id] || 0); return a ? '<div class="d-line"><span>' + sw(v.id) + esc(v.name) + '</span><span>' + money(a) + '</span></div>' : ''; }).join('') + ch);
+    }
+    html += card('Monthly income by partner', 'Each return spread over the months it covers. Tap a bar.', legend() + chart(P.months));
+    var list = periods(P.months, kind);
+    html += card('Profit by period', 'Profit or loss in each period, for everyone and per partner.', kindSeg('data-kind', kind) +
+      (list.length ? periodRows(list, showAll ? list.length : 4) : '<p class="d-muted">Add a return to see profit by period.</p>') +
+      (list.length > 4 ? '<button type="button" class="d-link" data-act="more">' + (showAll ? 'Show less' : 'Show all ' + list.length) + '</button>' : ''));
+    html += card('Share of capital vs share of payouts', 'Partners who joined later get less than their capital share. Tap a name.',
+      S.investors.map(function (v) {
+        var w = P.byWho[v.id], cs = P.capital ? w.cap / P.capital : 0, ps = P.paid ? w.pay / P.paid : 0;
+        return '<button type="button" class="d-row" data-partner="' + v.id + '" style="display:block"><b>' + sw(v.id) + esc(v.name) + '</b>' +
+          '<div class="d-pair" style="margin-top:4px"><span>Capital</span><div class="bar"><span style="width:' + (cs * 100).toFixed(1) + '%;background:' + color(v.id) + '"></span></div><span>' + pct(cs) + '</span>' +
+          '<span>Payouts</span><div class="bar"><span style="width:' + (ps * 100).toFixed(1) + '%;background:' + color(v.id) + ';opacity:.6"></span></div><span>' + pct(ps) + '</span></div></button>';
+      }).join(''));
+    html += card('Who owns each investment', 'Capital per investment, by partner. Tap one for details.', S.investments.map(function (i) {
+      var x = P.byInv[i.id]; if (!x.cap) return '';
+      return '<button type="button" class="d-row" data-open="' + i.id + '" style="display:block"><div class="d-prow"><b>' + esc(i.name) + '</b><small>' + money(x.cap, false) + '</small></div>' +
+        '<div class="d-own">' + S.investors.map(function (v) { var a = x.by[v.id] || 0; return a ? '<span style="width:' + (a / x.cap * 100).toFixed(2) + '%;background:' + color(v.id) + '"></span>' : ''; }).join('') + '</div></button>';
+    }).join(''));
+    return html;
   }
+
+  // ---------- Summary ----------
+  function matches(text) { return !filt.q || String(text).toLowerCase().indexOf(filt.q.toLowerCase()) >= 0; }
   function summary() {
     var P = portfolio();
-    var partners = S.investors.map(function (v) {
-      var w = P.byWho[v.id] || { cap: 0, pay: 0 };
-      return '<div class="d-row"><div><b><i style="background:' + color(v.id) + '"></i>' + esc(v.name) + '</b><small>' + money(w.cap, false) + ' · ' + pct(P.capital ? w.cap / P.capital : 0) + ' equity</small></div>' +
-        '<div class="d-r"><b>' + money(w.pay) + '</b><small>ROI ' + pct(w.cap ? w.pay / w.cap : 0, 2) + '</small></div></div>';
-    }).join('');
-    var invs = S.investments.map(function (i) {
-      var x = P.byInv[i.id] || { cap: 0, profit: 0 };
-      return '<div class="d-row"><div><b>' + esc(i.name) + '</b><small>' + money(x.cap, false) + ' capital · ' + (isClosed(i.id) ? 'closed' : 'open') + '</small></div>' +
-        '<div class="d-r"><b>' + money(x.profit) + '</b><small>yield ' + pct(x.cap ? x.profit / x.cap : 0, 2) + '</small></div></div>';
-    }).join('');
-    var pays = P.splits.slice(0, 5).map(function (s) {
+    var invOk = function (inv) {
+      if (filt.inv && inv !== filt.inv) return false;
+      if (filt.status === 'open' && isClosed(inv)) return false;
+      if (filt.status === 'closed' && !isClosed(inv)) return false;
+      return true;
+    };
+    var pays = P.splits.filter(function (s) {
+      if (!invOk(s.r.inv)) return false;
+      if (filt.who && !(s.sp && s.sp.shares[filt.who] !== undefined)) return false;
+      var who = s.sp ? Object.keys(s.sp.shares).map(function (k) { return nameOf(S.investors, +k); }).join(' ') : '';
+      return matches(nameOf(S.investments, s.r.inv) + ' ' + who + ' ' + s.r.notes);
+    });
+    var ins = S.contributions.filter(function (c) {
+      return invOk(c.inv) && (!filt.who || c.who === filt.who) && matches(nameOf(S.investments, c.inv) + ' ' + nameOf(S.investors, c.who));
+    }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var allCount = P.splits.length + S.contributions.length, shown = pays.length + ins.length;
+    var inSum = ins.reduce(function (a, c) { return a + c.amt; }, 0), paidSum = pays.reduce(function (a, s) { return a + (s.sp ? s.sp.profit : 0); }, 0);
+    var filtering = filt.q || filt.inv || filt.who || filt.status;
+
+    var html = '<div class="d-card"><input type="search" data-q placeholder="Search investment, partner or notes" value="' + esc(filt.q) + '" aria-label="Search">' +
+      '<div class="d-filters"><select data-filt="inv" aria-label="Investment"><option value="0">Investment ▾</option>' + opts(S.investments, filt.inv) + '</select>' +
+      '<select data-filt="who" aria-label="Partner"><option value="0">Partner ▾</option>' + opts(S.investors, filt.who) + '</select>' +
+      '<select data-filt="status" aria-label="Open or closed"><option value="">Open / closed</option><option value="open"' + (filt.status === 'open' ? ' selected' : '') + '>Open</option><option value="closed"' + (filt.status === 'closed' ? ' selected' : '') + '>Closed</option></select></div>' +
+      (filtering ? '<p class="d-note">Showing ' + shown + ' of ' + allCount + ' entries · in ' + money(inSum, false) + ' · paid ' + money(paidSum) + ' <button type="button" class="d-link" data-act="clear">Clear</button></p>' : '') + '</div>';
+
+    html += card('Partners', '', S.investors.filter(function (v) { return !filt.who || v.id === filt.who; }).map(function (v) {
+      var w = P.byWho[v.id];
+      return '<button type="button" class="d-row" data-partner="' + v.id + '"><div><b>' + sw(v.id) + esc(v.name) + '</b><small>' + money(w.cap, false) + ' · ' + pct(P.capital ? w.cap / P.capital : 0) + ' equity</small></div>' +
+        '<div class="d-r"><b>' + money(w.pay) + '</b><small>ROI ' + pct(w.cap ? w.pay / w.cap : 0, 2) + '</small></div></button>';
+    }).join(''));
+    html += card('Investments', '', S.investments.filter(function (i) { return invOk(i.id) && matches(i.name); }).map(function (i) {
+      var x = P.byInv[i.id], d = nextDue(i.id), sub;
+      if (i.type === 'shares') { var B = book(i.id); sub = 'Share & Stocks · cost held ' + money(B.costHeld, false) + ' · cash ' + money(B.cash, false); }
+      else sub = money(x.cap, false) + ' · ' + pct(x.cap ? x.profit / x.cap : 0) + ' so far' + (isClosed(i.id) ? ' · closed' : '');
+      return '<button type="button" class="d-row" data-open="' + i.id + '"><div><b>' + esc(i.name) + '</b><small>' + sub + '</small></div>' +
+        '<div class="d-r">' + (d && d.state !== 'Upcoming' ? dueChip(d) : '<b>' + money(x.profit) + '</b>') + '</div></button>';
+    }).join('') || '<p class="d-muted">Nothing matches the search and filters.</p>');
+    html += card('Payouts by return', 'Tap a return to see or delete it.', pays.slice(0, 12).map(function (s) {
       var r = s.r, sp = s.sp; if (!sp) return '';
-      return '<div class="d-pay"><div class="d-prow"><b>' + (r.start === r.end ? mName(r.start) : mName(r.start) + '–' + mName(r.end)) + '</b><b>' + money(r.amt) + '</b></div>' +
-        '<small>' + esc(name(S.investments, r.inv)) + ' · received ' + r.date + (r.cap ? ' · with capital' : '') + '</small>' +
-        S.investors.map(function (v) { var a = sp.shares[v.id]; return a !== undefined ? '<div class="d-line"><span>' + esc(v.name) + '</span><span>' + money(a + (r.cap ? sp.caps[v.id] : 0)) + '</span></div>' : ''; }).join('') + '</div>';
-    }).join('');
-    return '<div class="d-card"><h4>Partners</h4>' + partners + '</div><div class="d-card"><h4>Investments</h4>' + invs + '</div>' +
-      '<div class="d-card"><h4>Latest payouts</h4>' + pays + '</div>';
+      return '<button type="button" class="d-pay" data-ret="' + r.id + '"><div class="d-prow"><b>' + period(r.start, r.end) + '</b><b class="' + (r.amt < 0 ? 'down' : '') + '">' + money(r.amt) + '</b></div>' +
+        '<small>' + esc(nameOf(S.investments, r.inv)) + ' · ' + (r.share ? esc(r.notes) + ' · ' : '') + 'received ' + day(r.date) + (r.cap ? ' · with capital' : '') + '</small>' +
+        S.investors.map(function (v) { var a = sp.shares[v.id]; return a !== undefined ? '<div class="d-line"><span>' + sw(v.id) + esc(v.name) + '</span><span>' + money(a + (r.cap ? sp.caps[v.id] : 0)) + '</span></div>' : ''; }).join('') + '</button>';
+    }).join('') || '<p class="d-muted">Nothing matches the search and filters.</p>');
+    html += card('Money in', 'Tap an entry to delete it.', ins.slice(0, 12).map(function (c) {
+      return '<button type="button" class="d-row" data-contrib="' + c.id + '"><div><b>' + sw(c.who) + esc(nameOf(S.investors, c.who)) + '</b><small>' + day(c.date) + ' · ' + esc(nameOf(S.investments, c.inv)) + '</small></div><div class="d-r"><b>' + money(c.amt, false) + '</b></div></button>';
+    }).join('') || '<p class="d-muted">Nothing matches the search and filters.</p>');
+    return html;
   }
-  function opts(list, sel, filter) {
-    return list.filter(filter || function () { return true; }).map(function (x) {
-      return '<option value="' + x.id + '"' + (x.id === sel ? ' selected' : '') + '>' + esc(x.name) + '</option>';
-    }).join('');
-  }
-  function newOpt(sel, what) { return '<option value="new"' + (sel === 'new' ? ' selected' : '') + '>+ New ' + what + '…</option>'; }
-  function findOrAdd(list, wanted) {
-    var n = String(wanted || '').trim().replace(/\s+/g, ' ');
-    if (!n) return null;
-    for (var i = 0; i < list.length; i++) if (list[i].name.toLowerCase() === n.toLowerCase()) return list[i].id;
-    var id = 1; list.forEach(function (x) { id = Math.max(id, x.id + 1); });
-    list.push({ id: id, name: n.slice(0, 30) });
-    return id;
-  }
+
+  // ---------- Investment tab ----------
   function addInvestment() {
+    var isNew = cform.inv === 'new';
     return '<div class="d-card"><h4>Add investment</h4><p class="d-muted">Record money a partner put in.</p>' +
       '<label>Date<input type="date" data-c="date" value="' + cform.date + '" max="' + TODAY + '"></label>' +
-      '<label>Partner<select data-c="who">' + opts(S.investors, cform.who) + newOpt(cform.who, 'partner') + '</select></label>' +
-      (cform.who === 'new' ? '<label>New partner name<input data-c="newWho" placeholder="e.g. Rina" value="' + esc(cform.newWho) + '"></label>' : '') +
+      '<label>Investor<select data-c="who">' + opts(S.investors, cform.who) + newOpt(cform.who, 'investor') + '</select></label>' +
+      (cform.who === 'new' ? '<label>New investor name<input data-c="newWho" placeholder="e.g. Rina" value="' + esc(cform.newWho) + '"></label>' : '') +
       '<label>Amount (৳)<input inputmode="decimal" data-c="amt" value="' + esc(cform.amt) + '"></label>' +
-      '<label>Investment<select data-c="inv">' + opts(S.investments, cform.inv, function (i) { return !isClosed(i.id); }) + newOpt(cform.inv, 'investment') + '</select></label>' +
-      (cform.inv === 'new' ? '<label>New investment name<input data-c="newInv" placeholder="e.g. Shop-0001" value="' + esc(cform.newInv) + '"></label>' : '') +
-      '<button type="button" class="d-primary" data-act="save-c">Save investment</button></div>';
+      '<label>Investment<select data-c="inv">' + opts(S.investments, cform.inv, function (i) { return !isClosed(i.id); }, invLabel) + newOpt(cform.inv, 'investment') + '</select></label>' +
+      (isNew ? '<label>New investment name<input data-c="newInv" placeholder="e.g. Shop-0001" value="' + esc(cform.newInv) + '"></label>' +
+        '<label>Kind of investment</label><div class="d-chips" style="grid-template-columns:1fr 1fr"><button type="button" data-ctype="biz" aria-pressed="' + (cform.type === 'biz') + '">Business</button><button type="button" data-ctype="shares" aria-pressed="' + (cform.type === 'shares') + '">Share &amp; Stocks</button></div>' +
+        (cform.type === 'shares' ? '<p class="d-note">A broker (BO) account. This amount is its first deposit. Buys, sells, dividends and fees are added in Return or on the account\'s page.</p>' : '') : '') +
+      '<button type="button" class="d-primary" data-act="save-c">Save investment</button><p class="d-note" style="text-align:center">Saved on this phone, then backed up to Google Drive</p></div>';
   }
+
+  // ---------- Return tab ----------
   function returnPreview() {
     var amt = parseAmt(form.amt), box = '';
-    if (!amt) return '<p class="d-muted">Enter an amount to see the split.</p>';
+    if (!amt) return '<p class="d-muted">Enter the amount to see each partner\'s share.</p>';
     var sp = split(form.inv, form.date, amt, form.cap);
-    if (!sp) return '<p class="d-bad">No money was in this investment on ' + form.date + '. Pick a later date received.</p>';
-    box += '<div class="d-preview"><div class="d-prow"><b>Split preview</b><small>by capital on ' + form.date + '</small></div>';
+    if (!sp) return '<p class="d-bad">Nobody had money in this investment on or before ' + day(form.date) + '.</p>';
+    var months = form.to - form.from + 1;
+    box += '<div class="d-preview"><div class="d-prow"><b>Split preview</b><small>' + (form.cap ? 'profit ' : '') + money(Math.round(sp.profit / Math.max(1, months))) + ' / month</small></div>';
     S.investors.forEach(function (v) {
       if (sp.shares[v.id] === undefined) return;
       var share = sp.caps[v.id] / sp.base;
-      var val = form.cap ? money(sp.caps[v.id], false) + ' + ' + money(sp.shares[v.id]) : money(sp.shares[v.id]);
-      box += '<div class="d-line"><span><i style="background:' + color(v.id) + '"></i>' + esc(v.name) + ' · ' + pct(share) + '</span><span>' + val + '</span></div>';
+      var val = form.cap ? money(sp.caps[v.id] + sp.shares[v.id]) : money(sp.shares[v.id]);
+      box += '<div class="d-line"><span>' + sw(v.id) + esc(v.name) + ' · ' + pct(share) + '</span><span>' + val + '</span></div>';
+      if (form.cap) box += '<div class="d-line" style="padding-left:14px"><small>(capital ' + money(sp.caps[v.id], false) + ' + ' + (sp.shares[v.id] < 0 ? 'loss ' : 'profit ') + money(Math.abs(sp.shares[v.id])) + ')</small><span></span></div>';
     });
-    if (form.cap) box += '<div class="d-line d-tot"><span>' + (sp.profit < 0 ? 'Loss' : 'Profit') + '</span><span class="' + (sp.profit < 0 ? 'down' : 'up') + '">' + money(sp.profit) + '</span></div>';
+    box += '<p class="d-note">By capital in this investment on the date received (' + money(sp.base, false) + ')</p>';
+    if (form.cap) box += '<div class="d-line d-tot"><span>Capital back ' + money(sp.capBack, false) + ' + ' + (sp.profit < 0 ? 'loss' : 'profit') + '</span><span class="' + (sp.profit < 0 ? 'down' : 'up') + '">' + money(Math.abs(sp.profit)) + '</span></div>';
     return box + '</div>';
   }
   function addReturn() {
-    var months = []; for (var m = NOW; m >= NOW - 11; m--) months.push({ id: m, name: mName(m) });
-    return '<div class="d-card"><h4>Add return</h4><p class="d-muted">Income for a month. Watch the split update as you type.</p>' +
-      '<label>Investment<select data-f="inv">' + opts(S.investments, form.inv, function (i) { return !isClosed(i.id); }) + '</select></label>' +
-      '<label>Month<select data-f="month">' + opts(months, form.month) + '</select></label>' +
+    var openInv = S.investments.filter(function (i) { return !isClosed(i.id); });
+    if (!openInv.length) return card('Add return', '', '<p class="d-muted">There is no open investment. Add an investment first.</p>');
+    if (!find(openInv, form.inv)) form.inv = openInv[0].id;
+    var picker = '<label>Investment<select data-f="inv">' + opts(openInv, form.inv, null, invLabel) + '</select></label>';
+    if (isShares(form.inv)) {
+      if (tform.acc !== form.inv) resetTrade(form.inv);
+      return '<div class="d-card"><h4>Add return</h4><p class="d-muted">Only open investments are listed. A Share &amp; Stocks account takes buys, sells, dividends and fees.</p>' + picker + tradeFields() + '</div>';
+    }
+    var nm = nameOf(S.investments, form.inv);
+    return '<div class="d-card"><h4>Add return</h4><p class="d-muted">Only open investments are listed.</p>' + picker +
+      '<div class="d-two"><label>From<select data-f="from">' + monthOpts(form.from) + '</select></label><label>To<select data-f="to">' + monthOpts(form.to) + '</select></label></div>' +
       '<label>Date received<input type="date" data-f="date" value="' + form.date + '" max="' + TODAY + '"></label>' +
       '<label>Total return (৳)<input inputmode="decimal" data-f="amt" value="' + esc(form.amt) + '"></label>' +
-      '<label class="d-check"><input type="checkbox" data-f="cap"' + (form.cap ? ' checked' : '') + '> With capital <small>(pays the capital back and closes the investment)</small></label>' +
+      '<label>Notes (optional)<input data-f="notes" value="' + esc(form.notes) + '"></label>' +
+      '<label class="d-check"><input type="checkbox" data-f="cap"' + (form.cap ? ' checked' : '') + '> <span>With capital<br><small>Tick if this return also pays the capital back. The investment then closes and becomes history.</small></span></label>' +
+      (form.cap ? '<div class="d-warn">' + esc(nm) + ' will close. No more investments or returns can be added to it. Its records stay in Summary and the charts.</div>' : '') +
       '<div class="d-live">' + returnPreview() + '</div>' +
-      '<button type="button" class="d-primary" data-act="save-r">Save return</button></div>';
+      '<button type="button" class="d-primary" data-act="save-r">' + (form.cap ? 'Save and close investment' : 'Save return') + '</button></div>';
   }
 
-  function render() {
-    var body = root.querySelector('.d-body');
-    var html = tab === 'dash' ? dashboard() : tab === 'sum' ? summary() : tab === 'inv' ? addInvestment() : addReturn();
-    body.innerHTML = html;
-    root.querySelectorAll('.d-tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === tab)); });
+  // ---------- share activity form (TradeFields) ----------
+  function salePreview(B) {
+    var s = stockKey(tform.stock), u = parseUnits(tform.units), rec = parseAmt(tform.amt);
+    var h = B.holdings.filter(function (x) { return x.stock === s; })[0];
+    if (!h || !u || u > h.units) return '';
+    var c = u === h.units ? h.cost : costOf(h.cost, h.units, u);
+    return '<div class="d-preview"><div class="d-kv"><span>Cost of ' + u + ' units</span><span>' + money(c) + '</span></div>' +
+      (rec ? '<div class="d-kv"><span>Profit on sale</span><span class="' + (rec - c < 0 ? 'down' : 'up') + '">' + signed(rec - c) + '</span></div>' : '') + '</div>';
+  }
+  function tradeFields() {
+    var B = book(tform.acc), k = tform.kind;
+    var known = B.holdings.map(function (h) { return h.stock; }).concat(B.soldOut.map(function (h) { return h.stock; }));
+    var sugg = k === 'SELL' ? B.holdings.map(function (h) { return h.stock; }) : known;
+    var s = stockKey(tform.stock), held = known.indexOf(s) >= 0 ? '<p class="d-note">' + B.unitsOf(s) + ' units held</p>' : '';
+    var amtLabel = k === 'BUY' ? 'Total paid (৳), commission included' : k === 'SELL' ? 'Total received (৳), after commission' : k === 'DIVIDEND' ? 'Dividend received (৳)' : 'Fee (৳)';
+    return '<label>What happened</label><div class="d-chips">' + ['BUY', 'SELL', 'BONUS', 'DIVIDEND', 'FEE'].map(function (x) {
+        return '<button type="button" data-tkind="' + x + '" aria-pressed="' + (k === x) + '">' + KIND[x] + '</button>';
+      }).join('') + '</div>' +
+      '<label>Date<input type="date" data-t="date" value="' + tform.date + '" max="' + TODAY + '"></label>' +
+      (k !== 'FEE' ? '<label>Stock<input data-t="stock" value="' + esc(tform.stock) + '" autocomplete="off"></label><div class="d-t-held">' + held + '</div>' +
+        (sugg.length ? '<div class="d-sugg">' + sugg.map(function (x) { return '<button type="button" data-stock="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' : '') : '') +
+      (k === 'BUY' || k === 'SELL' || k === 'BONUS' ? '<label>Units<input inputmode="numeric" data-t="units" value="' + esc(tform.units) + '"></label>' : '') +
+      (k !== 'BONUS' ? '<label>' + amtLabel + '<input inputmode="decimal" data-t="amt" value="' + esc(tform.amt) + '"></label>' : '<p class="d-note">Free units: no cost, so the average cost per unit goes down.</p>') +
+      (k === 'DIVIDEND' ? '<p class="d-note">Dividends are paid to your bank account, so they count as profit but not as cash in the BO account.</p>' : '') +
+      '<div class="d-t-live">' + (k === 'SELL' ? salePreview(B) : '') + '</div>' +
+      '<label>' + (k === 'FEE' ? 'What for, e.g. BO annual fee' : 'Notes (optional)') + '<input data-t="notes" value="' + esc(tform.notes) + '"></label>' +
+      '<button type="button" class="d-primary" data-act="save-t">Save</button>';
+  }
+  function saveTrade() {
+    var k = tform.kind, s = k === 'FEE' ? '' : stockKey(tform.stock);
+    var u = k === 'BUY' || k === 'SELL' || k === 'BONUS' ? parseUnits(tform.units) : 0;
+    var a = k === 'BONUS' ? 0 : parseAmt(tform.amt);
+    if (k !== 'FEE' && !s) { toast('Enter the stock name.'); return false; }
+    if ((k === 'BUY' || k === 'SELL' || k === 'BONUS') && !u) { toast('Enter the number of units (a whole number).'); return false; }
+    if (k !== 'BONUS' && !a) { toast('Enter an amount greater than 0.'); return false; }
+    if (!tform.date || tform.date > TODAY) { toast('Pick a date up to today.'); return false; }
+    var t = { id: id(), inv: tform.acc, kind: k, date: tform.date, stock: s, units: u || 0, amt: a || 0, notes: tform.notes };
+    var check = book(tform.acc, [t]);
+    if (check.oversell) { toast('Only ' + check.oversell.held + ' units of ' + check.oversell.t.stock + ' were held on ' + day(check.oversell.t.date) + '.'); return false; }
+    S.trades.push(t);
+    resetTrade(tform.acc);
+    return true;
   }
 
-  // ---------- Events ----------
+  // ---------- Investment detail ----------
+  function everyText(n) { return { 1: 'Every month', 3: 'Every quarter (3 months)', 6: 'Every 6 months', 12: 'Every year' }[n] || 'Every ' + n + ' months'; }
+  function investmentDetail(inv) {
+    var x = find(S.investments, inv); if (!x) { stack.pop(); return bodyFor(route()); }
+    var P = portfolio(), d = P.byInv[inv], first = firstDate(inv), closed = closingReturn(inv);
+    var rets = P.splits.filter(function (s) { return s.r.inv === inv; });
+    var months = first ? monthsBetween(first) : 0;
+    var html = '<div class="d-pills">' + (closed ? '<span class="d-pill warn">Closed ' + day(closed.date) + '</span>' : '<span class="d-pill good">Open</span>') +
+      (first ? '<span class="d-note" style="margin:0">Started ' + day(first) + ' · ' + plural(months, 'month', 'months') + '</span>' : '') + '</div>';
+    html += '<div class="d-tiles">' + tile('Capital', money(d.cap, false), plural(Object.keys(d.by).length, 'partner', 'partners')) + tile('Returns paid', money(d.profit), plural(rets.length, 'return', 'returns')) +
+      tile('Yield so far', pct(d.cap ? d.profit / d.cap : 0, 2), 'not annualised') + tile('Average per month', money(Math.round(d.profit / Math.max(1, months)), false), 'profit') + '</div>';
+    var sc;
+    if (schedEdit) {
+      sc = '<p class="d-muted">When does this investment usually pay? Reminders come on the due day and if a return is late.</p>' +
+        '<label>Pays<select data-s="every">' + [1, 2, 3, 6, 12].map(function (o) { return '<option value="' + o + '"' + (+schedEdit.every === o ? ' selected' : '') + '>' + everyText(o) + '</option>'; }).join('') + '</select></label>' +
+        '<label>Day of the month it usually arrives<input inputmode="numeric" data-s="payDay" value="' + esc(schedEdit.payDay) + '"></label>' +
+        '<label>Expected amount, ৳ (optional)<input inputmode="decimal" data-s="expected" value="' + esc(schedEdit.expected) + '"></label>' +
+        '<button type="button" class="d-primary" data-act="save-sched">Save</button><button type="button" class="d-outline" data-act="cancel-sched">Cancel</button>';
+    } else if (x.every) {
+      var nd = nextDue(inv);
+      sc = '<div class="d-prow"><div><b>' + everyText(x.every) + ', around day ' + x.payDay + '</b>' +
+        (nd ? '<small class="d-note" style="display:block">' + period(nd.from, nd.to) + ' · due ' + day(nd.date) + (x.expected ? ' · about ' + money(x.expected, false) : '') + '</small>' : '') + '</div>' + (nd ? dueChip(nd) : '') + '</div>' +
+        '<div class="d-two"><button type="button" class="d-outline" data-act="edit-sched">Edit</button><button type="button" class="d-outline d-danger" data-act="remove-sched">Remove</button></div>';
+    } else sc = '<p class="d-muted">No schedule. Set one to see when the next return is due and get a reminder.</p><button type="button" class="d-outline" data-act="edit-sched">Set</button>';
+    if (!closed) html += card('Return schedule', '', sc);
+    html += card('Who owns it', '', '<div class="d-own">' + S.investors.map(function (v) { var a = d.by[v.id] || 0; return a ? '<span style="width:' + (a / d.cap * 100).toFixed(2) + '%;background:' + color(v.id) + '"></span>' : ''; }).join('') + '</div>' +
+      S.investors.map(function (v) { var a = d.by[v.id] || 0; return a ? '<button type="button" class="d-row" data-partner="' + v.id + '"><div><b>' + sw(v.id) + esc(v.name) + '</b><small>' + pct(a / d.cap) + ' · ' + money(a, false) + '</small></div><div class="d-r"><b>' + money(d.pay[v.id] || 0) + '</b><small>received</small></div></button>' : ''; }).join(''));
+    html += card('Monthly income', '', chart(monthList(P.invMonths[inv] || {})));
+    html += card('Returns', 'Tap a return to see or delete it.', rets.map(function (s) {
+      var r = s.r; return '<button type="button" class="d-pay" data-ret="' + r.id + '"><div class="d-prow"><b>' + period(r.start, r.end) + '</b><b>' + money(r.amt) + '</b></div><small>Received ' + day(r.date) + (r.cap ? ' · with capital · closed the investment' : '') + '</small></button>';
+    }).join('') || '<p class="d-muted">No returns yet.</p>');
+    html += card('Money in', '', S.contributions.filter(function (c) { return c.inv === inv; }).map(function (c) {
+      return '<button type="button" class="d-row" data-contrib="' + c.id + '"><div><b>' + sw(c.who) + esc(nameOf(S.investors, c.who)) + '</b><small>' + day(c.date) + '</small></div><div class="d-r"><b>' + money(c.amt, false) + '</b></div></button>';
+    }).join(''));
+    if (!closed) html += '<button type="button" class="d-primary" data-act="ret-for" data-inv="' + inv + '">Add return</button>';
+    return html;
+  }
+
+  // ---------- Partner detail ----------
+  function partnerDetail(who) {
+    var v = find(S.investors, who); if (!v) { stack.pop(); return bodyFor(route()); }
+    var P = portfolio(), w = P.byWho[who], since = null;
+    S.contributions.forEach(function (c) { if (c.who === who && (!since || c.date < since)) since = c.date; });
+    var payouts = P.splits.filter(function (s) { return s.sp && s.sp.shares[who] !== undefined; });
+    var html = '<div class="d-card"><h4 style="font-size:18px">' + sw(who) + esc(v.name) + '</h4>' + (since ? '<p class="d-muted" style="margin:0">Partner since ' + day(since) + '</p>' : '') + '</div>';
+    html += '<div class="d-tiles">' + tile('Capital', money(w.cap, false), pct(P.capital ? w.cap / P.capital : 0) + ' equity') + tile('Payouts', money(w.pay), plural(payouts.length, 'payout', 'payouts')) +
+      tile('ROI', pct(w.cap ? w.pay / w.cap : 0, 2), 'not annualised') + tile('Share of payouts', pct(P.paid ? w.pay / P.paid : 0), 'of all payouts') + '</div>';
+    html += '<button type="button" class="d-outline" data-act="statement" style="margin-top:0">Share statement (PDF)</button>';
+    html += card('Stakes', '', S.investments.map(function (i) {
+      var x = P.byInv[i.id], a = x.by[who] || 0; if (!a) return '';
+      return '<button type="button" class="d-row" data-open="' + i.id + '"><div><b>' + esc(i.name) + '</b><small>' + pct(a / x.cap) + ' owned · ' + money(x.pay[who] || 0) + ' received</small></div><div class="d-r"><b>' + money(a, false) + '</b></div></button>';
+    }).join(''));
+    var list = periods(P.months, detKind, who);
+    html += card('Profit by period', '', kindSeg('data-dkind', detKind) + (list.length ? periodRows(list, 4) : '<p class="d-muted">No payouts yet.</p>'));
+    html += card('Payout history', '', payouts.slice(0, 15).map(function (s) {
+      var a = s.sp.shares[who] + (s.r.cap ? s.sp.caps[who] : 0);
+      return '<div class="d-row"><div><b>' + period(s.r.start, s.r.end) + '</b><small>' + esc(nameOf(S.investments, s.r.inv)) + (s.r.share ? ' · ' + esc(s.r.notes) : '') + ' · ' + day(s.r.date) + '</small></div><div class="d-r"><b class="' + (a < 0 ? 'down' : '') + '">' + money(a) + '</b></div></div>';
+    }).join('') || '<p class="d-muted">No payouts yet.</p>');
+    return html;
+  }
+
+  // ---------- Share account page ----------
+  function accountPage(inv) {
+    var x = find(S.investments, inv); if (!x) { stack.pop(); return bodyFor(route()); }
+    var B = book(inv), P = portfolio(), d = P.byInv[inv], first = firstDate(inv);
+    var html = '<div class="d-pills"><span class="d-pill good">Open</span><span class="d-pill">Share &amp; Stocks</span>' + (first ? '<span class="d-note" style="margin:0">Started ' + day(first) + '</span>' : '') + '</div>';
+    html += '<div class="d-card">' +
+      '<div class="d-kv"><span>Money in</span><span>' + money(B.moneyIn, false) + '</span></div>' +
+      '<div class="d-kv"><span>Cost of shares held</span><span>' + money(B.costHeld) + '</span></div>' +
+      '<div class="d-kv"><span>Cash in account</span><span>' + money(B.cash) + '</span></div>' +
+      '<p class="d-note">Deposits − buys + sells − fees. Should match the broker\'s cash balance. Dividends go to the bank, so they are not in it.</p>' +
+      '<div class="d-tot" style="font-weight:400"></div>' +
+      '<div class="d-kv"><span>Dividends (paid to bank)</span><span>' + money(B.dividends) + '</span></div>' +
+      (B.saleProfitTotal ? '<div class="d-kv"><span>Sale profit</span><span>' + signed(B.saleProfitTotal) + '</span></div>' : '') +
+      (B.fees ? '<div class="d-kv"><span>Fees</span><span>' + money(-B.fees) + '</span></div>' : '') +
+      '<div class="d-kv big"><span>Profit</span><span class="' + (B.profit < 0 ? 'down' : 'up') + '">' + signed(B.profit) + '</span></div>' +
+      '<p class="d-note">Gain or loss on shares still held is not shown: it needs market prices.</p></div>';
+    html += card('Who owns it', '', S.investors.map(function (v) { var a = d.by[v.id] || 0; return a ? '<button type="button" class="d-row" data-partner="' + v.id + '"><div><b>' + sw(v.id) + esc(v.name) + '</b><small>' + pct(a / d.cap) + ' · ' + money(a, false) + '</small></div><div class="d-r"><b>' + money(d.pay[v.id] || 0) + '</b><small>profit share</small></div></button>' : ''; }).join(''));
+    html += '<div class="d-card flush"><div class="d-toggle2"><button type="button" data-acc="hold" aria-pressed="' + (accTab === 'hold') + '">Holdings</button><button type="button" data-acc="act" aria-pressed="' + (accTab === 'act') + '">Activity</button></div><div style="padding:0 12px">';
+    if (accTab === 'hold') {
+      html += B.holdings.map(function (h) {
+        var avg = Math.round(h.cost / h.units);
+        var extra = [h.dividends ? 'Dividends ' + money(h.dividends) : '', h.saleProfit ? 'Sale profit ' + signed(h.saleProfit) : ''].filter(Boolean).join(' · ');
+        return '<div class="d-row"><div><b>' + esc(h.stock) + '</b><small>' + h.units + ' units · avg ' + money(avg) + '</small>' + (extra ? '<small>' + extra + '</small>' : '') + '</div><div class="d-r"><b>' + money(h.cost) + '</b></div></div>';
+      }).join('') || '<p class="d-muted" style="padding-top:10px">No shares held.</p>';
+      var gone = B.soldOut.filter(function (h) { return h.dividends || h.saleProfit; });
+      if (gone.length) html += '<p class="d-label">Sold out</p>' + gone.map(function (h) { return '<div class="d-row"><div><b>' + esc(h.stock) + '</b></div><div class="d-r"><b>' + signed(h.dividends + h.saleProfit) + '</b></div></div>'; }).join('');
+    } else {
+      var acts = B.trades.map(function (t) { return { date: t.date, t: t }; }).concat(S.contributions.filter(function (c) { return c.inv === inv; }).map(function (c) { return { date: c.date, c: c }; }));
+      acts.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+      html += acts.map(function (a) {
+        if (a.c) return '<button type="button" class="d-row" data-contrib="' + a.c.id + '"><div><b><span class="d-pill">Deposit</span> ' + esc(nameOf(S.investors, a.c.who)) + '</b><small>' + day(a.date) + '</small></div><div class="d-r"><b>' + money(a.c.amt, false) + '</b></div></button>';
+        var t = a.t, sub = day(t.date) + (t.units ? ' · ' + t.units + ' units' : '') + (t.notes ? ' · ' + esc(t.notes) : '');
+        if (t.kind === 'SELL' && B.saleProfit[t.id] !== undefined) sub += ' · profit ' + signed(B.saleProfit[t.id]);
+        var cls = t.kind === 'DIVIDEND' ? 'good' : t.kind === 'FEE' ? 'warn' : '';
+        return '<button type="button" class="d-row" data-trade="' + t.id + '"><div><b><span class="d-pill ' + cls + '">' + KIND[t.kind] + '</span> ' + esc(t.stock) + '</b><small>' + sub + '</small></div><div class="d-r"><b>' + (t.kind === 'BONUS' ? '–' : money(t.amt)) + '</b></div></button>';
+      }).join('') || '<p class="d-muted">No activity yet.</p>';
+    }
+    html += '</div></div><button type="button" class="d-primary" data-act="add-activity" data-inv="' + inv + '">+ Add activity</button>';
+    return html;
+  }
+  function tradeScreen(inv) { if (tform.acc !== inv) resetTrade(inv); return '<div class="d-card"><h4>' + esc(nameOf(S.investments, inv)) + '</h4>' + tradeFields() + '</div>'; }
+
+  // ---------- Settings and About ----------
+  function settings() {
+    return '<div class="d-card"><div class="d-prow" style="align-items:center"><div style="display:flex;gap:10px;align-items:center"><span class="d-av" style="background:var(--navy);color:#fff;width:40px;height:40px;font-size:16px">A</span>' +
+      '<div><b>Arif Rahman</b><div class="d-note" style="margin:0">arif@example.com</div></div></div><button type="button" class="d-link" data-act="signout" style="padding:0">Sign out</button></div></div>' +
+      '<div class="d-label">Backup</div><div class="d-card"><h4>Google Drive backup</h4><p class="d-muted" style="margin:0">Backed up 2 minutes ago</p><p class="d-note">investment-backup.json in your Drive · ' +
+      plural(S.contributions.length, 'investment', 'investments') + ', ' + plural(S.returns.length, 'return', 'returns') + '</p>' +
+      '<div class="d-card flush" style="border:0;margin-top:6px">' + switchRow('Back up after every change', '', 'autoBackup') + '</div><button type="button" class="d-outline" data-act="backup">Back up now</button></div>' +
+      '<div class="d-card flush">' + arow('Restore from Google Drive', 'Replaces the data on this phone with the backup', 'restore') + '</div>' +
+      '<p class="d-note" style="padding:0 4px">Drive keeps earlier versions of the backup file, so a restore can be undone from Drive.</p>' +
+      '<div class="d-label">Reports</div><div class="d-card flush">' + arow('Share statement', 'PDF of a partner\'s capital and payouts, to send on WhatsApp or email', 'statement') + '</div>' +
+      '<div class="d-label">Reminders</div><div class="d-card flush">' + switchRow('Return reminders', 'Notify when a scheduled return is due or overdue. Set a schedule on an investment\'s page.', 'reminders') +
+      switchRow('Monthly summary', 'On the 1st of each month, a summary of the month before: profit received, returns and new money in.', 'summary') + '</div>' +
+      '<div class="d-label">Appearance</div><div class="d-card"><b>Theme</b><div class="d-seg">' + [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(function (t) {
+        return '<button type="button" data-theme="' + t[0] + '" aria-pressed="' + (theme === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<b>Language</b><div class="d-seg"><button type="button" data-act="lang" aria-pressed="false">System</button><button type="button" aria-pressed="true">English</button><button type="button" data-act="lang" aria-pressed="false">বাংলা</button></div></div>' +
+      '<div class="d-label">Widget</div><div class="d-card flush">' + switchRow('Show amounts when locked', 'With the fingerprint lock on, the home-screen widget hides amounts unless this is on', 'widget') + '</div>' +
+      '<div class="d-label">Security</div><div class="d-card flush">' + switchRow('Fingerprint lock', 'Ask for fingerprint or phone PIN when opening the app, and after 1 minute away', 'lock') + '</div>' +
+      '<div class="d-label">About</div><div class="d-card flush">' + arow('About Investment', 'Version ' + VERSION, 'about') + '</div>';
+  }
+  function about() {
+    return '<div class="d-hero">' + logo(true) + '<b>Investment</b><span class="d-note" style="margin:0">Version ' + VERSION + '</span></div>' +
+      '<div class="d-card" style="font-size:13px;line-height:1.5">Investment helps a group of partners keep track of the money they put into shared investments, like buses or a share account, and split every return fairly by each partner\'s capital. Your data stays on your phone, with a backup in your own Google Drive.</div>' +
+      '<div class="d-label">Developer</div><div class="d-card"><b>Towfiqul Islam</b><p class="d-muted" style="margin:2px 0 0">Owner, Morph Technologies</p><p class="d-muted" style="margin:8px 0 0">Investment is a concern of M-Tech.</p></div>' +
+      '<div class="d-card flush">' + arow('Contact us', 'towfiq106@gmail.com', 'contact') + arow('Share app', 'Send the Google Play link to a partner', 'share') +
+      arow('Privacy policy', 'What the app stores and where your data goes', 'privacy') + (prefs.rated ? '' : arow('Rate this app', 'Share your experience on Google Play', 'rate')) + '</div>' +
+      '<div class="d-copy">© 2026 M-Tech</div>';
+  }
+
+  // ---------- render ----------
+  function titleFor(r) {
+    if (r === 'settings') return 'Profile & settings';
+    if (r === 'about') return 'About';
+    if (r.indexOf('inv:') === 0 || r.indexOf('acc:') === 0) return nameOf(S.investments, +r.slice(4));
+    if (r.indexOf('partner:') === 0) return nameOf(S.investors, +r.slice(8));
+    if (r.indexOf('trade:') === 0) return 'Add activity';
+    return 'Investment';
+  }
+  function bodyFor(r) {
+    if (r === 'main') return tab === 'dash' ? dashboard() : tab === 'sum' ? summary() : tab === 'inv' ? addInvestment() : addReturn();
+    if (r === 'settings') return settings();
+    if (r === 'about') return about();
+    if (r.indexOf('inv:') === 0) return investmentDetail(+r.slice(4));
+    if (r.indexOf('acc:') === 0) return accountPage(+r.slice(4));
+    if (r.indexOf('partner:') === 0) return partnerDetail(+r.slice(8));
+    if (r.indexOf('trade:') === 0) return tradeScreen(+r.slice(6));
+    return '';
+  }
+  function applyTheme() {
+    var dark = theme === 'dark' || (theme === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    root.classList.toggle('dark', !!dark);
+  }
+  function render(scrollTop) {
+    var body = bodyFor(route()), r = route(), main = r === 'main'; // a detail pops itself if its item was deleted
+    var top = main
+      ? '<div class="d-top"><span class="d-title">Investment</span><button type="button" class="d-av" data-act="settings" aria-label="Profile and settings">A</button></div>' +
+        '<div class="d-tabs" role="tablist">' + [['dash', 'Dashboard'], ['sum', 'Summary'], ['inv', 'Investment'], ['ret', 'Return']].map(function (t) {
+          return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>'
+      : '<div class="d-top"><button type="button" class="d-back" data-act="back" aria-label="Back">←</button><span class="d-title">' + esc(titleFor(r)) + '</span></div>';
+    var old = root.querySelector('.d-body'), keep = old && !scrollTop ? old.scrollTop : 0;
+    var toastEl = root.querySelector('.d-toast'), toastText = toastEl && toastEl.classList.contains('on') ? toastEl.textContent : '';
+    root.innerHTML = top + '<div class="d-body">' + body + '</div>' +
+      (dialog ? '<div class="d-dialog" role="dialog" aria-modal="true"><div><h5>' + esc(dialog.title) + '</h5><p>' + esc(dialog.text) + '</p><div class="acts"><button type="button" data-act="dlg-cancel">Cancel</button><button type="button" data-act="dlg-ok" class="d-danger">' + esc(dialog.ok) + '</button></div></div></div>' : '') +
+      (splashOn ? '<div class="d-splash" data-act="skip-splash">' + logo(true) + '<p>Track every investment and profit.<br>Split every return fairly between partners</p></div>' : '') +
+      '<div class="d-toast' + (toastText ? ' on' : '') + '" role="status" aria-live="polite">' + esc(toastText) + '</div>';
+    root.querySelector('.d-body').scrollTop = keep;
+    applyTheme();
+  }
+  function splash() {
+    splashOn = true; render(true);
+    setTimeout(function () { if (splashOn) { splashOn = false; render(true); } }, 3100);
+  }
+
+  // ---------- actions ----------
+  function openInvestment(i) { go((isShares(i) ? 'acc:' : 'inv:') + i); }
+  function showReturn(rid) {
+    if (rid < 0) { var t = find(S.trades, -rid); if (t) { accTab = 'act'; go('acc:' + t.inv); } return; }
+    var r = find(S.returns, rid); if (!r) return;
+    confirmBox('Delete this return?', period(r.start, r.end) + ' · ' + nameOf(S.investments, r.inv) + ' · ' + money(r.amt) + '. ' +
+      (r.cap ? 'This return closed its investment; deleting it reopens the investment.' : 'If this return closed its investment, the investment reopens.'), 'Delete', function () {
+      S.returns = S.returns.filter(function (x) { return x.id !== rid; }); toast('Deleted');
+    });
+  }
+  function showContribution(cid) {
+    var c = find(S.contributions, cid); if (!c) return;
+    if (isClosed(c.inv)) { toast(nameOf(S.investments, c.inv) + ' is closed, so its entries are history only.'); return; }
+    confirmBox('Delete this investment entry?', nameOf(S.investors, c.who) + ' · ' + money(c.amt, false) + ' · ' + day(c.date), 'Delete', function () {
+      var keep = S.contributions;
+      S.contributions = S.contributions.filter(function (x) { return x.id !== cid; });
+      var broken = S.returns.filter(function (r) { return r.inv === c.inv && !split(r.inv, r.date, r.amt, r.cap); })[0];
+      if (broken || (isShares(c.inv) && book(c.inv).events.some(function (e) { return !split(c.inv, e.t.date, e.profit, false); }))) {
+        S.contributions = keep;
+        toast('A return' + (broken ? ' received ' + day(broken.date) : '') + ' depends on this money. Change or delete that return first.');
+        return;
+      }
+      toast('Deleted');
+    });
+  }
+  function showTrade(tid) {
+    var t = find(S.trades, tid); if (!t) return;
+    confirmBox('Delete this activity?', tradeLabel(t) + ' · ' + day(t.date) + (t.amt ? ' · ' + money(t.amt) : ''), 'Delete', function () {
+      var keep = S.trades; S.trades = S.trades.filter(function (x) { return x.id !== tid; });
+      if (book(t.inv).oversell) { S.trades = keep; toast('Deleting it would sell more units than were held. Delete the later sale first.'); return; }
+      toast('Deleted');
+    });
+  }
+  function findOrAdd(list, wanted, extra) {
+    var n = String(wanted || '').trim().replace(/\s+/g, ' ');
+    for (var i = 0; i < list.length; i++) if (list[i].name.toLowerCase() === n.toLowerCase()) return list[i].id;
+    var x = { id: id(), name: n.slice(0, 30) };
+    if (extra) for (var k in extra) x[k] = extra[k];
+    list.push(x);
+    return x.id;
+  }
+
   root.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-tab],[data-kind],[data-bar],[data-act]');
+    var t = e.target.closest('[data-tab],[data-kind],[data-dkind],[data-bar],[data-act],[data-open],[data-partner],[data-ret],[data-contrib],[data-trade],[data-tkind],[data-stock],[data-ctype],[data-pref],[data-theme],[data-acc]');
     if (!t || !root.contains(t)) return;
-    if (t.dataset.tab) { tab = t.dataset.tab; bar = null; render(); root.querySelector('.d-body').scrollTop = 0; return; }
-    if (t.dataset.kind) { kind = t.dataset.kind; showAll = false; render(); return; }
-    if (t.dataset.bar) { var b = +t.dataset.bar; bar = bar === b ? null : b; render(); return; }
-    var act = t.dataset.act;
-    if (act === 'more') { showAll = !showAll; render(); }
-    else if (act === 'reset') { seed(); resetForms(); tab = 'dash'; bar = null; render(); toast('Demo data reset'); }
+    var ds = t.dataset;
+    if (ds.tab) { tab = ds.tab; bar = null; render(true); return; }
+    if (ds.kind) { kind = ds.kind; showAll = false; render(); return; }
+    if (ds.dkind) { detKind = ds.dkind; render(); return; }
+    if (ds.bar) { var b = +ds.bar; bar = bar === b ? null : b; render(); return; }
+    if (ds.open) { bar = null; schedEdit = null; openInvestment(+ds.open); return; }
+    if (ds.partner) { go('partner:' + ds.partner); return; }
+    if (ds.ret) { showReturn(+ds.ret); return; }
+    if (ds.contrib) { showContribution(+ds.contrib); return; }
+    if (ds.trade) { showTrade(+ds.trade); return; }
+    if (ds.tkind) { tform.kind = ds.tkind; render(); return; }
+    if (ds.stock) { tform.stock = ds.stock; render(); return; }
+    if (ds.ctype) { cform.type = ds.ctype; render(); return; }
+    if (ds.acc) { accTab = ds.acc; render(); return; }
+    if (ds.pref) {
+      prefs[ds.pref] = !prefs[ds.pref];
+      render();
+      if (ds.pref === 'lock' && prefs.lock) toast('In the app, your fingerprint or phone PIN is asked when it opens.');
+      return;
+    }
+    if (ds.theme) { theme = ds.theme; render(); return; }
+    var act = ds.act;
+    if (act === 'back') back();
+    else if (act === 'settings') go('settings');
+    else if (act === 'about') go('about');
+    else if (act === 'more') { showAll = !showAll; render(); }
+    else if (act === 'clear') { filt = { q: '', inv: 0, who: 0, status: '' }; render(); }
+    else if (act === 'skip-splash') { splashOn = false; render(true); }
+    else if (act === 'dlg-cancel') { dialog = null; render(); }
+    else if (act === 'dlg-ok') { var fn = dialog.onOk; dialog = null; fn(); render(); }
+    else if (act === 'signout') toast('Sign-out is turned off in the demo.');
+    else if (act === 'backup') toast('Backed up to Google Drive (in the demo nothing is sent).');
+    else if (act === 'restore') toast('In the app this restores your latest Drive backup.');
+    else if (act === 'statement') toast('In the app this makes a PDF statement to share on WhatsApp or email.');
+    else if (act === 'lang') toast('The app also speaks বাংলা. This demo is in English only.');
+    else if (act === 'contact') { window.location.href = 'mailto:towfiq106@gmail.com?subject=' + encodeURIComponent('Investment ' + VERSION); }
+    else if (act === 'share') {
+      var text = 'Track shared investments and split returns with Investment: ' + PLAY;
+      if (navigator.share) navigator.share({ text: text }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Link copied'); }, function () { toast(PLAY); });
+      else toast(PLAY);
+    }
+    else if (act === 'privacy') window.open('privacy-policy/', '_blank', 'noopener');
+    else if (act === 'rate') { prefs.rated = true; window.open(PLAY, '_blank', 'noopener'); render(); }
+    else if (act === 'add-activity') { resetTrade(+ds.inv); go('trade:' + ds.inv); }
+    else if (act === 'ret-for') { form.inv = +ds.inv; form.cap = false; stack = ['main']; tab = 'ret'; render(true); }
+    else if (act === 'edit-sched') { var x = find(S.investments, +route().slice(4)); schedEdit = { every: x.every || 1, payDay: x.payDay || 10, expected: x.expected ? String(x.expected / 100) : '' }; render(); }
+    else if (act === 'cancel-sched') { schedEdit = null; render(); }
+    else if (act === 'remove-sched') { var y = find(S.investments, +route().slice(4)); y.every = null; y.payDay = null; y.expected = null; render(); toast('Return schedule removed'); }
+    else if (act === 'save-sched') {
+      var z = find(S.investments, +route().slice(4)), pd = parseInt(schedEdit.payDay, 10);
+      if (!(pd >= 1 && pd <= 31)) { toast('Enter the day of the month (1 to 31).'); return; }
+      z.every = +schedEdit.every; z.payDay = pd; z.expected = parseAmt(schedEdit.expected);
+      schedEdit = null; render(); toast('Return schedule saved');
+    }
+    else if (act === 'save-t') {
+      if (!saveTrade()) return;
+      if (route().indexOf('trade:') === 0) { accTab = 'act'; back(); } else render();
+      toast('Activity saved');
+    }
     else if (act === 'save-c') {
       var a = parseAmt(cform.amt);
-      if (!a) { toast('Enter an amount'); return; }
-      if (cform.who === 'new' && !String(cform.newWho).trim()) { toast('Enter the new partner\'s name'); return; }
-      if (cform.inv === 'new' && !String(cform.newInv).trim()) { toast('Enter the new investment\'s name'); return; }
-      if (!cform.date || cform.date > TODAY) { toast('Pick a date up to today'); return; }
+      if (!a) { toast('Enter an amount greater than 0.'); return; }
+      if (cform.who === 'new' && !String(cform.newWho).trim()) { toast('Choose or type the investor\'s name.'); return; }
+      if (cform.inv === 'new' && !String(cform.newInv).trim()) { toast('Choose or type the investment.'); return; }
+      if (!cform.date || cform.date > TODAY) { toast('Pick a date up to today.'); return; }
       var isNewInv = cform.inv === 'new';
+      if (isNewInv && S.investments.some(function (i) { return i.name.toLowerCase() === cform.newInv.trim().toLowerCase(); })) { toast(cform.newInv.trim() + ' already exists. Pick it from the list.'); return; }
       var who = cform.who === 'new' ? findOrAdd(S.investors, cform.newWho) : cform.who;
-      var inv = isNewInv ? findOrAdd(S.investments, cform.newInv) : cform.inv;
-      S.contributions.push({ inv: inv, who: who, date: cform.date, amt: a });
-      toast((isNewInv ? 'New investment ' + name(S.investments, inv) + ': ' : 'Saved: ') + name(S.investors, who) + ' ' + money(a, false));
-      cform.who = who; cform.inv = inv; cform.newWho = ''; cform.newInv = '';
-      form.inv = inv; form.cap = false; // Return tab now defaults to this investment
-      tab = 'sum'; render();
+      var inv = isNewInv ? findOrAdd(S.investments, cform.newInv, { type: cform.type }) : cform.inv;
+      S.contributions.push({ id: id(), inv: inv, who: who, date: cform.date, amt: a });
+      var msg = (isNewInv ? 'New investment ' + nameOf(S.investments, inv) + ': ' : 'Investment saved: ') + nameOf(S.investors, who) + ' ' + money(a, false);
+      cform.who = who; cform.inv = inv; cform.newWho = ''; cform.newInv = ''; cform.type = 'biz';
+      form.inv = inv; form.cap = false;
+      tab = 'sum'; render(true); toast(msg);
     } else if (act === 'save-r') {
       var amt = parseAmt(form.amt);
-      if (!amt) { toast('Enter an amount'); return; }
-      if (!form.date || form.date > TODAY) { toast('Pick a date up to today'); return; }
-      if (!split(form.inv, form.date, amt, form.cap)) { toast('No capital on that date'); return; }
-      S.returns.push({ inv: form.inv, start: form.month, end: form.month, date: form.date, amt: amt, cap: form.cap });
-      toast(form.cap ? 'Saved. ' + name(S.investments, form.inv) + ' is now closed' : 'Saved return for ' + mName(form.month));
-      if (form.cap) { var openOne = S.investments.filter(function (i) { return !isClosed(i.id); })[0]; form.inv = openOne ? openOne.id : form.inv; form.cap = false; }
-      tab = 'dash'; render();
+      if (!amt) { toast('Enter an amount greater than 0.'); return; }
+      if (form.to < form.from) { toast('To must be on or after From.'); return; }
+      if (!form.date || form.date > TODAY) { toast('Pick a date up to today.'); return; }
+      if (!split(form.inv, form.date, amt, form.cap)) { toast('Nobody had money in ' + nameOf(S.investments, form.inv) + ' on or before ' + day(form.date) + '.'); return; }
+      S.returns.push({ id: id(), inv: form.inv, start: form.from, end: form.to, date: form.date, amt: amt, cap: form.cap, notes: form.notes });
+      var m2 = form.cap ? 'Return saved. The investment is now closed.' : 'Return saved';
+      if (form.cap) { var openOne = S.investments.filter(function (i) { return !isClosed(i.id) && i.type !== 'shares'; })[0]; form.inv = openOne ? openOne.id : form.inv; form.cap = false; }
+      form.notes = ''; tab = 'dash'; render(true); toast(m2);
     }
   });
   root.addEventListener('input', function (e) {
-    var el = e.target, f = el.dataset.f, c = el.dataset.c;
-    if (f) {
-      form[f] = el.type === 'checkbox' ? el.checked : (f === 'inv' || f === 'month') ? +el.value : el.value;
-      root.querySelector('.d-live').innerHTML = returnPreview();
+    var el = e.target, d = el.dataset;
+    if (d.f) {
+      var f = d.f;
+      form[f] = el.type === 'checkbox' ? el.checked : (f === 'inv' || f === 'from' || f === 'to') ? +el.value : el.value;
+      if (f === 'from' && form.to < form.from) form.to = form.from;
+      if (f === 'inv' || f === 'cap' || f === 'from') { render(); return; }
+      var live = root.querySelector('.d-live'); if (live) live.innerHTML = returnPreview();
     }
-    if (c) {
-      if (c === 'who' || c === 'inv') {
-        var was = cform[c];
-        cform[c] = el.value === 'new' ? 'new' : +el.value;
-        if ((was === 'new') !== (cform[c] === 'new')) render(); // show or hide the name field
-      } else cform[c] = el.value;
+    if (d.c) {
+      if (d.c === 'who' || d.c === 'inv') { cform[d.c] = el.value === 'new' ? 'new' : +el.value; render(); }
+      else cform[d.c] = el.value;
     }
+    if (d.t) {
+      tform[d.t] = el.value;
+      if (d.t === 'stock' || d.t === 'units' || d.t === 'amt') {
+        var B = book(tform.acc), s = stockKey(tform.stock), known = B.holdings.concat(B.soldOut).map(function (h) { return h.stock; });
+        var held = root.querySelector('.d-t-held'); if (held) held.innerHTML = known.indexOf(s) >= 0 ? '<p class="d-note">' + B.unitsOf(s) + ' units held</p>' : '';
+        var lv = root.querySelector('.d-t-live'); if (lv) lv.innerHTML = tform.kind === 'SELL' ? salePreview(B) : '';
+      }
+    }
+    if (d.s && schedEdit) schedEdit[d.s] = el.value;
+    if (el.hasAttribute('data-q')) {
+      filt.q = el.value; var pos = el.selectionStart; render();
+      var q = root.querySelector('[data-q]'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} }
+    }
+    if (d.filt) { filt[d.filt] = d.filt === 'status' ? el.value : +el.value; render(); }
   });
+  if (window.matchMedia) {
+    var mq = matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', applyTheme); else if (mq.addListener) mq.addListener(applyTheme);
+  }
 
-  Array.prototype.forEach.call(document.querySelectorAll('[data-reset]'), function (b) {
-    b.addEventListener('click', function () { seed(); resetForms(); tab = 'dash'; bar = null; showAll = false; render(); toast('Demo data reset'); });
-  });
+  function reset() { seed(); resetUi(); theme = 'system'; splash(); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-reset]'), function (b) { b.addEventListener('click', function () { reset(); toast('Demo data reset'); }); });
 
-  seed();
-  render();
+  // Start with the example data; the splash plays the first time the phone scrolls into view.
+  seed(); resetUi(); theme = 'system'; splashOn = false; render(true);
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); splash(); } }, { threshold: 0.5 });
+    io.observe(root);
+  }
 })();

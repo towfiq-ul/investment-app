@@ -233,63 +233,6 @@
   .hero .dots button { background:rgba(255,255,255,.3); }
   .hero .slide img { box-shadow:0 20px 50px rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.12); }
 
-  /* Interactive demo */
-  .demo-grid { display:grid; grid-template-columns:1fr 380px; gap:40px; align-items:center; }
-  @media (max-width:860px) { .demo-grid { grid-template-columns:1fr; } }
-  .try { list-style:none; padding:0; margin:0 0 24px; display:grid; gap:12px; }
-  .try li { display:flex; gap:12px; align-items:flex-start; }
-  .try li b { flex:none; width:28px; height:28px; border-radius:50%; background:var(--gold); color:#18365D; display:flex; align-items:center; justify-content:center; font-size:.9rem; }
-  .device { justify-self:center; width:min(380px,100%); background:#0b1a2f; padding:12px; border-radius:36px; box-shadow:0 30px 70px rgba(15,37,66,.35); }
-  .d-app { position:relative; height:680px; max-height:80vh; min-height:520px; background:#F4F6F9; border-radius:26px; overflow:hidden;
-           display:flex; flex-direction:column; color:#111827; font-size:14px; line-height:1.4; }
-  .d-top { display:flex; justify-content:space-between; align-items:center; padding:14px 16px 10px; background:#fff; font-weight:700; color:#18365D; font-size:16px; }
-  .d-av { width:28px; height:28px; border-radius:50%; background:#18365D; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; }
-  .d-tabs { display:flex; background:#fff; border-bottom:1px solid #E2E6EC; }
-  .d-tabs button { flex:1; border:0; background:none; padding:10px 2px; font:600 12px/1 system-ui,sans-serif; color:#4B5563; cursor:pointer; border-bottom:3px solid transparent; }
-  .d-tabs button[aria-selected="true"] { color:#18365D; border-bottom-color:#18365D; }
-  .d-body { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; overscroll-behavior:contain; }
-  .d-card { background:#fff; border:1px solid #E2E6EC; border-radius:14px; padding:12px; }
-  .d-card h4 { margin:0 0 2px; font-size:15px; }
-  .d-muted { color:#4B5563; font-size:12px; margin:0 0 8px; }
-  .d-bad { color:#B91C1C; font-size:13px; margin:0; }
-  .up { color:#166534; } .down { color:#B91C1C; }
-  .d-tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .d-tile { background:#fff; border:1px solid #E2E6EC; border-radius:12px; padding:10px; }
-  .d-tl { font-size:11px; color:#4B5563; } .d-tv { font-size:16px; font-weight:700; margin:2px 0; } .d-ts { font-size:11px; color:#4B5563; }
-  .d-legend, .d-who { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin-bottom:6px; }
-  .d-app i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; vertical-align:middle; }
-  .d-chart { width:100%; height:auto; display:block; }
-  .d-chart text { font-size:9px; fill:#4B5563; }
-  .d-hit { cursor:pointer; }
-  .d-bar-detail { display:grid; grid-template-columns:1fr auto; gap:2px 8px; font-size:12px; margin-top:6px; padding-top:6px; border-top:1px solid #E2E6EC; }
-  .d-seg { display:flex; border:1px solid #C5CCD6; border-radius:999px; overflow:hidden; margin:4px 0 6px; }
-  .d-seg button { flex:1; border:0; background:#fff; padding:8px 2px; font:600 12px/1 system-ui,sans-serif; color:#18365D; cursor:pointer; }
-  .d-seg button + button { border-left:1px solid #C5CCD6; }
-  .d-seg button[aria-pressed="true"] { background:#E6ECF4; }
-  .d-period { padding:8px 0; border-top:1px solid #E2E6EC; }
-  .d-prow { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
-  .d-pr { text-align:right; } .d-pr small { display:block; font-size:11px; }
-  .d-link { border:0; background:none; color:#18365D; font-weight:700; padding:6px 0 0; cursor:pointer; }
-  .d-row { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid #E2E6EC; }
-  .d-row:first-of-type { border-top:0; }
-  .d-row small, .d-pay small { display:block; color:#4B5563; font-size:11px; }
-  .d-r { text-align:right; }
-  .d-pay { padding:8px 0; border-top:1px solid #E2E6EC; }
-  .d-line { display:flex; justify-content:space-between; font-size:12px; padding:2px 0; }
-  .d-tot { border-top:1px solid #E2E6EC; margin-top:4px; padding-top:6px; font-weight:700; }
-  .d-card label { display:block; font-size:12px; color:#4B5563; margin:8px 0 0; }
-  .d-card input:not([type=checkbox]), .d-card select { display:block; width:100%; margin-top:4px; padding:10px; border:1px solid #C5CCD6; border-radius:8px;
-           font:15px system-ui,sans-serif; color:#111827; background:#fff; }
-  .d-card input:focus, .d-card select:focus { outline:2px solid #18365D; outline-offset:-1px; }
-  .d-check { display:flex !important; gap:8px; align-items:flex-start; color:#111827 !important; font-size:13px !important; }
-  .d-check small { color:#4B5563; }
-  .d-preview { background:#F4F6F9; border-radius:10px; padding:10px; margin-top:10px; }
-  .d-preview small { color:#4B5563; font-size:11px; }
-  .d-primary { width:100%; margin-top:12px; padding:12px; border:0; border-radius:999px; background:#18365D; color:#fff; font:700 15px system-ui,sans-serif; cursor:pointer; }
-  .d-toast { position:absolute; left:50%; bottom:16px; transform:translate(-50%,20px); background:#111827; color:#fff; padding:8px 14px; border-radius:8px;
-             font-size:13px; opacity:0; transition:opacity .25s, transform .25s; pointer-events:none; white-space:nowrap; max-width:90%; overflow:hidden; text-overflow:ellipsis; }
-  .d-toast.on { opacity:1; transform:translate(-50%,0); }
-
   /* Download card */
   .get { padding:0 0 56px; }
   .get-card { display:grid; grid-template-columns:auto 1fr; gap:36px; align-items:center; background:linear-gradient(150deg,var(--navy-2),var(--navy));
@@ -305,6 +248,7 @@
   @media (max-width:700px) { .get-card { grid-template-columns:1fr; text-align:center; padding:28px 20px; } .get-beta { justify-content:center; }
     .get-qr { display:none; } .get-copy p { margin-left:auto; margin-right:auto; } .get-badge img { margin:0 auto; } }
 </style>
+<link rel="stylesheet" href="assets/demo.css">
 </head>
 <body>
 
@@ -427,7 +371,7 @@
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 9a4.5 4.5 0 0 1-1 9H7z"/><path d="M12 11v6M9 14l3 3 3-3"/></svg></div>
         <h3>Backed up to your Drive</h3><p>Every change is backed up to your own Google Drive. New phone? Sign in and restore in one tap.</p></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div>
-        <h3>Bring your spreadsheet</h3><p>Import an existing Excel file or Google Sheet. You see a preview first, and duplicates are skipped.</p></div>
+        <h3>Share &amp; Stocks too</h3><p>Keep a broker (BO) account as an investment. Record buys, sells, bonus shares, dividends and fees, and see holdings, average cost, cash and profit.</p></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 .5-4.5 4 1.5 6.5L12 15.5 6 19l1.5-6.5L3 8.5 9 8z"/></svg></div>
         <h3>Close an investment cleanly</h3><p>Sold the asset? A "with capital" return pays everyone's capital back plus profit, then locks the investment.</p></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 11c0-2 1-3 3-3M8 12c0-3 2-6 6-6 3 0 5 2 5 5M6 15c0-2 0-4 1-5M17 14c0 3-1 5-3 7M12 14c0 3-1 5-2 7M9 20c1-2 1-4 1-6"/></svg></div>
@@ -465,27 +409,19 @@
     <div class="demo-copy">
       <p class="kicker">Try it</p>
       <h2>Play with the app right here</h2>
-      <p class="sub">This is a working demo with example data: Arif, Nadia and Samir sharing two buses. Change anything;
-        it all stays in this page.</p>
+      <p class="sub">The whole app, working, with example data: Arif, Nadia and Samir sharing two buses and a share
+        (BO) account. Change anything; it all stays in this page.</p>
       <ul class="try">
-        <li><b>1</b><span>On <strong>Dashboard</strong>, tap a bar in the chart and switch <strong>Monthly / Half-yearly / Yearly</strong>.</span></li>
-        <li><b>2</b><span>Open <strong>Return</strong>, type an amount and watch each partner's share update as you type.</span></li>
-        <li><b>3</b><span>Tick <strong>With capital</strong> to see how selling an asset pays everyone back, profit or loss.</span></li>
-        <li><b>4</b><span>On <strong>Investment</strong>, pick <strong>+ New investment…</strong> (or a new partner), save, then add a
-          <strong>Return</strong> to it.</span></li>
-        <li><b>5</b><span>Check <strong>Summary</strong> for each partner's payouts and ROI.</span></li>
+        <li><b>1</b><span>On <strong>Dashboard</strong>, tap a bar in the chart and switch <strong>Monthly / Half-yearly / Yearly / Fiscal yr</strong>. Tap a partner or an investment to open its page.</span></li>
+        <li><b>2</b><span>Open <strong>Return</strong>, type an amount and watch each partner's share update as you type. Tick <strong>With capital</strong> to see how selling an asset pays everyone back.</span></li>
+        <li><b>3</b><span>In <strong>Summary</strong>, open <strong>BO-DEMO-0001</strong>: holdings, average cost, cash and dividends. Tap <strong>+ Add activity</strong> to buy or sell shares.</span></li>
+        <li><b>4</b><span>On <strong>Investment</strong>, add money to a new investment, as a <strong>Business</strong> or a <strong>Share &amp; Stocks</strong> account.</span></li>
+        <li><b>5</b><span>Tap the <strong>A</strong> avatar for <strong>Profile &amp; settings</strong>: try dark mode, then open <strong>About</strong>.</span></li>
       </ul>
       <button type="button" class="btn navy" data-reset>Reset the demo</button>
     </div>
     <div class="device">
       <div class="d-app" id="demo-app" aria-label="Interactive demo of the Investment app">
-        <div class="d-top"><span>Investment</span><span class="d-av">A</span></div>
-        <div class="d-tabs" role="tablist">
-          <button type="button" role="tab" data-tab="dash" aria-selected="true">Dashboard</button>
-          <button type="button" role="tab" data-tab="sum">Summary</button>
-          <button type="button" role="tab" data-tab="inv">Investment</button>
-          <button type="button" role="tab" data-tab="ret">Return</button>
-        </div>
         <div class="d-body"><noscript><p class="d-muted">Turn on JavaScript to try the demo.</p></noscript></div>
         <div class="d-toast" role="status" aria-live="polite"></div>
       </div>
@@ -500,7 +436,7 @@
     <p class="sub">No setup, no account to create. Just your Google account.</p>
     <ol class="steps">
       <li><h3>Sign in with Google</h3><p>One tap. If you already have a backup in your Drive, the app offers to restore it.</p></li>
-      <li><h3>Add your investments</h3><p>Record each contribution: date, partner, amount and which investment (e.g. Bus-0001). Or import your existing Excel file or Google Sheet.</p></li>
+      <li><h3>Add your investments</h3><p>Record each contribution: date, partner, amount and which investment (e.g. Bus-0001). Pick Share &amp; Stocks for a broker (BO) account.</p></li>
       <li><h3>Record returns as they arrive</h3><p>Pick the investment, the months it covers and the amount received. The split preview shows each partner's share before you save.</p></li>
       <li><h3>Close an investment when it ends</h3><p>Tick "With capital" on the final return. Everyone gets their capital back plus their share of profit, and the investment is locked.</p></li>
       <li><h3>Check the numbers anytime</h3><p>Dashboard for the big picture, Summary for every partner and every payout. Tap any entry to edit or delete it safely.</p></li>
@@ -575,6 +511,10 @@
         what they put in. The app shows each person's capital, payouts and return, and splits every return between them fairly.</p></details>
       <details><summary>Can I see monthly, half-yearly and yearly results?</summary><p>Yes. The Dashboard shows profit or loss for each
         month, half-year (January–June, July–December) and year, in total and per person, with the change from the period before.</p></details>
+      <details><summary>Can I track shares and stocks?</summary><p>Yes. Add a broker (BO) account as a Share &amp; Stocks
+        investment and record buys, sells, bonus shares, dividends and fees. The app shows each stock's units and average cost,
+        the cash that should be in the account, and the profit, split between the partners who put money in. Dividends are
+        counted as profit but not as cash in the account, because they are paid to your bank.</p></details>
       <details><summary>Is there an iPhone version?</summary><p>Not yet. Investment is for Android phones (Android 8.0 or newer).</p></details>
       <details><summary>What happens if I lose my phone?</summary><p>Install the app on your new phone, sign in with the same Google account and restore your backup from Google Drive in one tap.</p></details>
       <details><summary>Can the developer see my data?</summary><p>No. The developer runs no servers. Your data is on your phone and in your own Google Drive only.</p></details>
