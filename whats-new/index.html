@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What's new in Investment</title>
+<meta name="description" content="Every version and build of the Investment app, newest first, with what each one added.">
+<style>
+  /* Layout: navy masthead, then a single build timeline down a gold rail, newest first. Site tokens (index.html). */
+  :root {
+    --navy:#18365D; --navy-2:#0f2542; --gold:#F2B544;
+    --bg:#ffffff; --bg-2:#f4f7fb; --ink:#1b2430; --muted:#5b6675; --line:#e3e7ec;
+    --card:#ffffff; --accent:#18365D; --chip:#eaf0f7; --new:#1baf7a; --new-bg:#e3f6ee;
+    --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#10161f; --bg-2:#141c27; --ink:#e6ebf1; --muted:#9aa6b4; --line:#253142;
+    --card:#18212e; --accent:#8fb3e3; --chip:#1d2a3b; --new:#4cd3a0; --new-bg:#13342a; color-scheme:dark; } }
+  :root[data-theme="dark"] {
+    --bg:#10161f; --bg-2:#141c27; --ink:#e6ebf1; --muted:#9aa6b4; --line:#253142;
+    --card:#18212e; --accent:#8fb3e3; --chip:#1d2a3b; --new:#4cd3a0; --new-bg:#13342a; color-scheme:dark; }
+
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 var(--font); }
+  a { color:var(--accent); }
+  a:focus-visible { outline:2px solid var(--gold); outline-offset:2px; border-radius:4px; }
+  .wrap { max-width:760px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+
+  .top { background:linear-gradient(160deg,var(--navy-2),var(--navy) 70%,#1f4677); color:#fff;
+         margin-top:calc(-1 * env(safe-area-inset-top, 0px)); padding-top:calc(env(safe-area-inset-top, 0px) + 20px); padding-bottom:40px; }
+  .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:700; }
+  .brand svg { width:32px; height:32px; flex:none; }
+  .top h1 { font-size:clamp(1.9rem,5vw,2.6rem); line-height:1.15; margin:28px 0 10px; text-wrap:balance; }
+  .top h1 em { font-style:normal; color:var(--gold); }
+  .top p { color:#d7e1ee; margin:0; max-width:560px; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:20px; font-size:.85rem; color:#cfd9e6; }
+  .legend code { font-family:var(--mono); color:#fff; }
+
+  main { padding-block:40px 24px; }
+  .jump { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 32px; padding:0; list-style:none; }
+  .jump a { display:inline-block; padding:3px 10px; border-radius:999px; background:var(--chip); color:var(--ink);
+            text-decoration:none; font:600 .8rem var(--mono); font-variant-numeric:tabular-nums; }
+  .jump a:hover { background:var(--gold); color:#18365D; }
+
+  .timeline { position:relative; display:grid; gap:28px; margin:0; padding:0 0 0 28px; list-style:none; }
+  .timeline::before { content:""; position:absolute; left:7px; top:8px; bottom:8px; width:2px; background:var(--line); }
+  .rel { position:relative; min-width:0; scroll-margin-top:16px; }
+  .rel::before { content:""; position:absolute; left:-28px; top:6px; width:16px; height:16px; border-radius:50%;
+                 background:var(--bg); border:3px solid var(--line); }
+  .rel.latest::before { border-color:var(--gold); background:var(--gold); }
+  .rel.play::before { border-color:var(--gold); }
+  .head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; }
+  .head h2 { margin:0; font-size:1.25rem; line-height:1.3; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .head h2 .b { color:var(--ink); }
+  .date { color:var(--muted); font-size:.88rem; font-variant-numeric:tabular-nums; }
+  .tag { font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 8px; border-radius:999px; }
+  .tag.now { background:var(--new-bg); color:var(--new); }
+  .tag.store { background:var(--chip); color:var(--accent); }
+  .theme { margin:4px 0 8px; color:var(--muted); font-size:.95rem; }
+  .rel ul { margin:0; padding-left:1.15em; display:grid; gap:6px; }
+  .rel li { max-width:65ch; }
+  .rel li b { font-weight:650; }
+  .gap { color:var(--muted); font-size:.9rem; font-style:italic; }
+
+  footer { border-top:1px solid var(--line); padding-block:20px 32px; color:var(--muted); font-size:.88rem; }
+  footer .wrap { display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:space-between; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior:smooth; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="6 6 52 52" role="img" aria-label="Investment app logo">
+        <rect x="6" y="6" width="52" height="52" rx="12" fill="#18365D" stroke="#ffffff" stroke-opacity=".25"/>
+        <ellipse cx="12.5" cy="40" rx="3.6" ry="2.5" transform="rotate(-30 12.5 40)" fill="#F2B544"/>
+        <path d="M13 39C14 50 28 52 33 41S37 27 42 24" fill="none" stroke="#F2B544" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="42" cy="24" r="5" fill="#F2B544"/>
+        <circle cx="42" cy="24" r="2.4" fill="none" stroke="#18365D" stroke-width="1.4"/>
+        <path d="M42 18.5c-4 0-7-2.5-7-6.5 4 0 7 2.5 7 6.5zM42 17.5c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z" fill="#F2B544"/>
+      </svg>
+      Investment
+    </a>
+    <h1>What's new, <em>build by build</em></h1>
+    <p>Every release of the Investment app for Android, newest first. The version is still 1.0.0; each build adds to it.</p>
+    <div class="legend">
+      <span>Find yours: Android Settings → Apps → Investment → <code>v1.0.0(build 20)</code></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <ul class="jump" aria-label="Jump to a build">
+    <li><a href="#build-20">20</a></li><li><a href="#build-19">19</a></li><li><a href="#build-18">18</a></li>
+    <li><a href="#build-17">17</a></li><li><a href="#build-15">15</a></li><li><a href="#build-14">14</a></li>
+    <li><a href="#build-13">13</a></li><li><a href="#build-12">12</a></li><li><a href="#build-7">1–11</a></li>
+  </ul>
+
+  <ol class="timeline">
+    <li class="rel latest" id="build-20">
+      <div class="head"><h2>v1.0.0 · <span class="b">build 20</span></h2><span class="date">27 Nov 2026</span><span class="tag now">Latest</span></div>
+      <p class="theme">Partner sharing</p>
+      <ul>
+        <li><b>Share with a partner:</b> pick investments and type your partner's Gmail. They see those investments read-only, with every return split, in their own Investment app.</li>
+        <li><b>Your phone stays in charge:</b> only the source phone can change shared data. Partners get updates through Google Drive, with no outside server.</li>
+        <li><b>Allow each phone:</b> your partner asks from their phone and you tap Allow. Stop sharing at any time and their copy is removed.</li>
+        <li><b>Invite by e-mail, WhatsApp, Telegram or Messenger</b>, and resend the invite if it got lost.</li>
+        <li><b>Dashboard switch:</b> All, Mine, or Shared with me.</li>
+        <li><b>New phone?</b> Restore your backup and tap "Make this phone the source". The old phone locks at once.</li>
+        <li>Notifications when a partner asks for access, is allowed, or a share stops.</li>
+      </ul>
+    </li>
+
+    <li class="rel" id="build-19">
+      <div class="head"><h2>v1.0.0 · <span class="b">build 19</span></h2><span class="date">25 Nov 2026</span></div>
+      <p class="theme">About screen and fixes</p>
+      <ul>
+        <li><b>About:</b> who made the app, contact us, share the app, privacy policy and rating, in one place (Settings → About).</li>
+        <li><b>Share &amp; Stocks:</b> dividends go to your bank, so they no longer add to the BO account's cash. They still count as profit.</li>
+        <li>Forms no longer hide fields behind the keyboard; the page scrolls.</li>
+        <li>The splash screen shows the app's tagline.</li>
+      </ul>
+    </li>
+
+    <li class="rel" id="build-18">
+      <div class="head"><h2>v1.0.0 · <span class="b">build 18</span></h2><span class="date">25 Nov 2026</span></div>
+      <p class="theme">Share &amp; Stocks and the monthly summary</p>
+      <ul>
+        <li><b>Share &amp; Stocks:</b> keep a broker (BO) account as an investment. Record buys, sells, bonus shares, dividends and fees; see holdings, average cost, cash and profit.</li>
+        <li><b>Monthly summary:</b> at 8:00 on the 1st, a notification and a Dashboard card show last month's profit by partner and by investment.</li>
+        <li>Tab names fit on smaller screens.</li>
+      </ul>
+    </li>
+
+    <li class="rel" id="build-17">
+      <div class="head"><h2>v1.0.0 · <span class="b">build 17</span></h2><span class="date">19 Nov 2026</span></div>
+      <p class="theme">Feature round 2</p>
+      <ul>
+        <li><b>Investment and partner pages:</b> key figures, who owns what, returns and payout history for each.</li>
+        <li><b>PDF statements</b> for one partner or all, for this year, last fiscal year or all time, shared from the phone.</li>
+        <li><b>Return reminders:</b> set how often a return arrives; get a notification on the due day, and again if it is overdue.</li>
+        <li><b>Search and filters</b> in Summary: by investment, partner, dates, open or closed.</li>
+        <li><b>Fiscal year</b> (1 Jul – 30 Jun, e.g. FY 2026-27) in Profit by period.</li>
+        <li><b>Dark mode</b>, <b>Bangla</b>, and a <b>home-screen widget</b> with capital, this month's income and the next return due.</li>
+      </ul>
+      <p class="gap">Build 16 was not released.</p>
+    </li>
+
+    <li class="rel" id="build-15">
+      <div class="head"><h2>v1.0.0 · <span class="b">build 15</span></h2><span class="date">18 Nov 2026</span></div>
+      <ul>
+        <li>Animated logo on a new splash screen and on the fingerprint lock screen.</li>
+        <li><b>Rate this app</b> in Settings.</li>
+      </ul>
+    </li>
+
+    <li class="rel" id="build-14">
+      <div class="head"><h2>v1.0.0 · <span class="b">build 14</span></h2><span class="date">14 Nov 2026</span></div>
+      <ul>
+        <li>Privacy policy explains each Google sign-in permission and what the app does with it.</li>
+        <li>Import from Google Sheets / Excel removed; restore from your Drive backup instead.</li>
+      </ul>
+    </li>
+
+    <li class="rel" id="build-13">
+      <div class="head"><h2>v1.0.0 · <span class="b">build 13</span></h2><span class="date">14 Nov 2026</span></div>
+      <ul>
+        <li><b>Update available</b> page when Google Play has a newer version, with Later / OK.</li>
+      </ul>
+    </li>
+
+    <li class="rel" id="build-12">
+      <div class="head"><h2>v1.0.0 · <span class="b">build 12</span></h2><span class="date">14 Nov 2026</span></div>
+      <ul>
+        <li><b>Profit by period</b> on the Dashboard: monthly, half-yearly or yearly, per partner, against the period before.</li>
+        <li>A much smaller app download (code shrinking since build 11).</li>
+        <li>The privacy policy opens the live page.</li>
+      </ul>
+    </li>
+
+    <li class="rel play" id="build-7">
+      <div class="head"><h2>v1.0.0 · <span class="b">builds 1–11</span></h2><span class="date">11–14 Nov 2026</span><span class="tag store">First on Google Play: build 7</span></div>
+      <p class="theme">The first release</p>
+      <ul>
+        <li>Record who put in how much, in which investment, on which date.</li>
+        <li>Every return is split by each partner's capital on the day it arrives, to the last paisa; the rounding remainder goes to the largest holder.</li>
+        <li><b>Return with capital</b> pays capital back plus the profit split, then closes the investment.</li>
+        <li>Dashboard with key figures, monthly income by partner, share of capital vs payouts, and who owns each investment.</li>
+        <li>Summary of partners, payouts and investments; tap any entry to edit or delete it.</li>
+        <li>Google sign-in with automatic backup to your own Google Drive, and restore on a new phone.</li>
+        <li>Fingerprint app lock, profile photo, and a review prompt every 14 days.</li>
+      </ul>
+    </li>
+  </ol>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Investment · a concern of M-Tech</span>
+    <span><a href="../">Home</a> · <a href="../privacy-policy/">Privacy policy</a></span>
+  </div>
+</footer>
+</body>
+</html>
