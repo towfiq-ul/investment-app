@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared investments – Investment app</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#ffffff; --ink:#1b2430; --muted:#5b6675; --accent:#18365D; --gold:#F2B544; --line:#e3e7ec; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#10161f; --ink:#e6ebf1; --muted:#9aa6b4; --accent:#8fb3e3; --line:#253142; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:32px 20px 48px; }
+  .brand { display:flex; align-items:center; gap:14px; border-bottom:3px solid var(--gold); padding-bottom:12px; }
+  h1 { color:var(--accent); font-size:1.5rem; margin:0; line-height:1.2; }
+  .app { color:var(--muted); font-size:.92rem; margin:0; }
+  .btn { display:block; box-sizing:border-box; width:100%; min-height:52px; margin:18px 0 0; padding:14px 18px; border-radius:26px;
+         background:#18365D; color:#fff; font:600 16px system-ui,sans-serif; text-align:center; text-decoration:none; }
+  .btn[hidden], [hidden] { display:none; }
+  .note { margin-top:28px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+<header class="brand">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 6 52 52" width="52" height="52" role="img" aria-label="Investment app logo">
+  <rect x="6" y="6" width="52" height="52" rx="12" fill="#18365D"/>
+  <ellipse cx="12.5" cy="40" rx="3.6" ry="2.5" transform="rotate(-30 12.5 40)" fill="#F2B544"/>
+  <path d="M13 39C14 50 28 52 33 41S37 27 42 24" fill="none" stroke="#F2B544" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="42" cy="24" r="5" fill="#F2B544"/>
+  <circle cx="42" cy="24" r="2.4" fill="none" stroke="#18365D" stroke-width="1.4"/>
+  <path d="M42 18.5c-4 0-7-2.5-7-6.5 4 0 7 2.5 7 6.5zM42 17.5c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z" fill="#F2B544"/>
+</svg>
+<div><p class="app">Investment app</p><h1>Investments shared with you</h1></div>
+</header>
+
+<div id="phone" hidden>
+  <p>Open the Investment app to see what your partner shared.</p>
+  <a id="open" class="btn" href="#">Open Investment</a>
+</div>
+<div id="pc">
+  <p>A partner shared investments with you. They open only in the <b>Investment app on your Android phone</b>:</p>
+  <ol>
+    <li>Open this e-mail on your phone and tap the link, or</li>
+    <li>open Investment (signed in with the Gmail this was sent to) → Profile &amp; settings → Partner sharing → <b>Find shares sent to you</b>.</li>
+  </ol>
+</div>
+<p class="note">The shared investments are read-only; only the owner's phone can change them.
+<a href="../privacy-policy/">Privacy policy</a></p>
+</main>
+<script>
+  // Opened in a browser: on a PC, or on a phone where Android didn't hand the link to the app.
+  const sit = location.pathname.indexOf("/open-sit") >= 0;
+  const pkg = sit ? "com.advancedinventorybd.investment.sit" : "com.advancedinventorybd.investment";
+  const scheme = sit ? "investment-sit" : "investment";
+  if (/Android/i.test(navigator.userAgent)) {
+    let link = "intent://open#Intent;scheme=" + scheme + ";package=" + pkg;
+    if (!sit) link += ";S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=" + pkg);
+    document.getElementById("open").href = link + ";end";
+    document.getElementById("phone").hidden = false;
+    document.getElementById("pc").hidden = true;
+  }
+</script>
+</body>
+</html>
