@@ -76,7 +76,10 @@ investments are shown read-only; only the owner's phone can change them.
   // In-app mode: the Investment app shows this page inside itself and passes the signed-in
   // user's Drive token in the #fragment (never sent to a server). No Google sign-in here, and
   // the result goes straight back to the app.
-  const inApp = q.get("mode") === "app";
+  // "tab": the same, but in a Custom Tab over the app (it shares Chrome's Google sign-in, which
+  // the Picker needs); the way back closes the tab and returns to the open app.
+  const tabMode = q.get("mode") === "tab";
+  const inApp = q.get("mode") === "app" || tabMode;
   const appToken = new URLSearchParams(location.hash.slice(1)).get("token");
   if (inApp) history.replaceState(null, "", location.pathname + location.search);
   const fileId = (q.get("file") || "").replace(/[^A-Za-z0-9_-]/g, "");
@@ -95,7 +98,16 @@ investments are shown read-only; only the owner's phone can change them.
   }
 
   function backLink(id) {
-    return "intent://share?file=" + encodeURIComponent(id) + "#Intent;scheme=" + scheme + ";package=" + pkg + ";end";
+    // 0x24000000 = CLEAR_TOP | SINGLE_TOP: close this tab and hand the link to the open app.
+    const flags = tabMode ? ";launchFlags=0x24000000" : "";
+    const q = id ? "file=" + encodeURIComponent(id) : "cancel=1";
+    return "intent://share?" + q + "#Intent;scheme=" + scheme + ";package=" + pkg + flags + ";end";
+  }
+  function goBack(id) {
+    backBtn.href = backLink(id);
+    backBtn.hidden = false;
+    startBtn.hidden = true;
+    location.href = backBtn.href; // Chrome may need the tap on the button instead
   }
 
   function showPicker() {
@@ -119,12 +131,14 @@ investments are shown read-only; only the owner's phone can change them.
     const action = data[google.picker.Response.ACTION];
     if (action === google.picker.Action.PICKED) {
       const id = data[google.picker.Response.DOCUMENTS][0][google.picker.Document.ID];
+      if (tabMode) { status("Done. Tap Back to Investment."); goBack(id); return; }
       if (inApp) { location.href = scheme + "://share?file=" + encodeURIComponent(id); return; }
       backBtn.href = backLink(id);
       backBtn.hidden = false;
       startBtn.hidden = true;
       status("Done. Tap Back to Investment.");
     } else if (action === google.picker.Action.CANCEL) {
+      if (tabMode) { status("Nothing selected."); goBack(null); return; }
       if (inApp) { location.href = scheme + "://share?cancel=1"; return; }
       status("Nothing selected. Tap Continue with Google to try again.");
     }
