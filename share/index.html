@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open shared investments – Investment app</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Give the Investment app access to investments a partner shared with you.">
+<style>
+  :root { --bg:#ffffff; --ink:#1b2430; --muted:#5b6675; --accent:#18365D; --gold:#F2B544; --line:#e3e7ec; --bad:#b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#10161f; --ink:#e6ebf1; --muted:#9aa6b4; --accent:#8fb3e3; --line:#253142; --bad:#f19a8f; }
+  }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:32px 20px 48px; }
+  .brand { display:flex; align-items:center; gap:14px; border-bottom:3px solid var(--gold); padding-bottom:12px; }
+  .logo { flex:none; width:52px; height:52px; }
+  h1 { color:var(--accent); font-size:1.5rem; margin:0; line-height:1.2; }
+  .app { color:var(--muted); font-size:.92rem; margin:0; }
+  ol { padding-left:1.2rem; }
+  li { margin:6px 0; }
+  .btn { display:block; width:100%; box-sizing:border-box; min-height:52px; margin:14px 0 0; padding:14px 18px;
+         border:0; border-radius:26px; background:#18365D; color:#fff; font:600 16px system-ui,sans-serif;
+         text-align:center; text-decoration:none; cursor:pointer; }
+  .btn.gold { background:var(--gold); color:#18365D; }
+  .btn[hidden] { display:none; }
+  .status { margin-top:18px; color:var(--muted); font-size:.95rem; min-height:1.5em; }
+  .status.bad { color:var(--bad); }
+  .note { margin-top:28px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+<header class="brand">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 6 52 52" width="52" height="52" role="img" aria-label="Investment app logo" class="logo">
+  <rect x="6" y="6" width="52" height="52" rx="12" fill="#18365D"/>
+  <ellipse cx="12.5" cy="40" rx="3.6" ry="2.5" transform="rotate(-30 12.5 40)" fill="#F2B544"/>
+  <path d="M13 39C14 50 28 52 33 41S37 27 42 24" fill="none" stroke="#F2B544" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="42" cy="24" r="5" fill="#F2B544"/>
+  <circle cx="42" cy="24" r="2.4" fill="none" stroke="#18365D" stroke-width="1.4"/>
+  <path d="M42 18.5c-4 0-7-2.5-7-6.5 4 0 7 2.5 7 6.5zM42 17.5c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z" fill="#F2B544"/>
+</svg>
+<div>
+  <p class="app">Investment app</p>
+  <h1>Open shared investments</h1>
+</div>
+</header>
+
+<p>A partner shared investments with you. Give the Investment app access to that one file:</p>
+<ol>
+  <li>Continue with the Google account the e-mail was sent to.</li>
+  <li>Select the file Google shows.</li>
+  <li>Tap <b>Back to Investment</b>.</li>
+</ol>
+
+<button id="start" class="btn" type="button" disabled>Continue with Google</button>
+<a id="back" class="btn gold" href="#" hidden>Back to Investment</a>
+<p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+
+<p class="note">The app gets access only to the file you select, nothing else in your Drive. The shared
+investments are shown read-only; only the owner's phone can change them.
+<a href="../privacy-policy/">Privacy policy</a></p>
+</main>
+
+<script>
+  // Filled in from android-app/local.properties (ANDROID_APP_CONFIG.md §6). Public by design:
+  // the key only works on this site and only for the Google Picker API.
+  const CLIENT_ID = "174644118992-kdpc54nfl27hqm741uc8teau0fptmmg9.apps.googleusercontent.com";
+  const API_KEY = "AIzaSyDpnjVGJkhzEJId3SuWtYMqaFQNCbku9M0";
+  const APP_ID = "174644118992"; // Cloud project number: the access goes to this project
+  const SCOPE = "https://www.googleapis.com/auth/drive.file";
+
+  const q = new URLSearchParams(location.search);
+  const fileId = (q.get("file") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  const sit = q.get("app") === "sit";
+  const pkg = sit ? "com.advancedinventorybd.investment.sit" : "com.advancedinventorybd.investment";
+  const scheme = sit ? "investment-sit" : "investment";
+
+  const startBtn = document.getElementById("start");
+  const backBtn = document.getElementById("back");
+  const statusEl = document.getElementById("status");
+  let token = null, tokenClient = null, pickerReady = false, gisReady = false;
+
+  function status(text, bad) { statusEl.textContent = text; statusEl.className = "status" + (bad ? " bad" : ""); }
+  function ready() {
+    if (pickerReady && gisReady) { startBtn.disabled = false; status(""); }
+  }
+
+  function backLink(id) {
+    return "intent://share?file=" + encodeURIComponent(id) + "#Intent;scheme=" + scheme + ";package=" + pkg + ";end";
+  }
+
+  function showPicker() {
+    const view = new google.picker.DocsView(google.picker.ViewId.DOCS)
+      .setMode(google.picker.DocsViewMode.LIST)
+      .setIncludeFolders(false);
+    if (fileId) view.setFileIds(fileId); else view.setMimeTypes("application/json").setQuery(sit ? "investment-sit-share" : "investment-share");
+    new google.picker.PickerBuilder()
+      .setAppId(APP_ID)
+      .setDeveloperKey(API_KEY)
+      .setOAuthToken(token)
+      .addView(view)
+      .setTitle("Select the shared file")
+      .setCallback(onPicked)
+      .build()
+      .setVisible(true);
+  }
+
+  function onPicked(data) {
+    const action = data[google.picker.Response.ACTION];
+    if (action === google.picker.Action.PICKED) {
+      const id = data[google.picker.Response.DOCUMENTS][0][google.picker.Document.ID];
+      backBtn.href = backLink(id);
+      backBtn.hidden = false;
+      startBtn.hidden = true;
+      status("Done. Tap Back to Investment.");
+    } else if (action === google.picker.Action.CANCEL) {
+      status("Nothing selected. Tap Continue with Google to try again.");
+    }
+  }
+
+  startBtn.addEventListener("click", () => {
+    if (token) { showPicker(); return; }
+    tokenClient.requestAccessToken({ prompt: "" });
+  });
+
+  // Google Picker (apis.google.com) and Google sign-in (Google Identity Services).
+  window.onPickerApi = () => gapi.load("picker", { callback: () => { pickerReady = true; ready(); } });
+  window.onGis = () => {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPE,
+      callback: (resp) => {
+        if (resp.error) { status("Google sign-in didn't finish: " + resp.error, true); return; }
+        token = resp.access_token;
+        showPicker();
+      },
+      error_callback: (err) => status("Google sign-in was closed. Tap Continue with Google to try again.", true),
+    });
+    gisReady = true; ready();
+  };
+  if (!fileId) status("This link has no file in it; you can still look for the file. Loading…");
+</script>
+<script async defer src="https://apis.google.com/js/api.js" onload="onPickerApi()"></script>
+<script async defer src="https://accounts.google.com/gsi/client" onload="onGis()"></script>
+</body>
+</html>
