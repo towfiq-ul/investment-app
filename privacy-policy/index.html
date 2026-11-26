@@ -44,10 +44,11 @@
 <div><p class="app">Investment</p><h1>Privacy Policy</h1></div>
 </header>
 <p class="meta">Investment (Android app)<br>
-Effective date: 14 November 2026</p>
+Effective date: 27 November 2026</p>
 
 <p class="box">In short: your investment records stay on your phone. If you turn on backup, a copy is
-saved to <strong>your own</strong> Google Drive. The developer runs no servers, receives none of your
+saved to <strong>your own</strong> Google Drive. If you share investments with a partner, only those
+investments go to that partner, through your Google Drive. The developer runs no servers, receives none of your
 data, and the app has no ads, analytics or tracking.</p>
 
 <p>This policy explains what data the Investment app ("the app", "we") handles, why, where it goes, and
@@ -60,23 +61,35 @@ the choices you have. It applies only to this app.</p>
 <tr><td>Google account name, email address and profile photo (from Google Sign-In)</td>
     <td>To show who is signed in and to connect to your Google Drive for backups</td>
     <td>On your phone only</td></tr>
-<tr><td>Investment records you enter: investment names, partner names, contribution amounts, returns, dates, notes</td>
+<tr><td>Investment records you enter: investment names, partner names, contribution amounts, returns, dates, notes,
+    return schedules, and share-account activity (stock names, units, buys, sells, dividends, fees)</td>
     <td>The core function of the app: tracking investments and splitting returns</td>
     <td>On your phone (local database); in your Google Drive if backup is on</td></tr>
-<tr><td>App settings (backup on/off, app lock on/off, review-prompt dates)</td>
+<tr><td>Partner sharing (only if you use it): the partner's Gmail address you type, which investments you share,
+    and for each phone taking part its name (for example "Pixel 7") and a random install ID</td>
+    <td>To give that partner read-only access, to let you allow or refuse each of their phones, and to know which
+    phone is the one allowed to change your data</td>
+    <td>On your phone; in your Google Drive backup; and in the share file in your Google Drive, which the partner
+    can open</td></tr>
+<tr><td>App settings (backup, app lock, reminders, theme, language, review-prompt dates, sharing state)</td>
     <td>To remember your choices</td>
-    <td>On your phone only</td></tr>
+    <td>On your phone only (who you share with is also kept in your Drive backup)</td></tr>
 </table>
 </div>
-<p>The app does <strong>not</strong> collect your location, contacts, photos, messages, call logs, device identifiers,
-advertising ID, or browsing data. It asks for no Android permission that needs your approval (no storage, camera,
-contacts or location). It only uses permissions Android grants automatically at install: internet and network state
-(for Google sign-in and Drive backup), running a backup in the background after a change or a restart, and the
-fingerprint / screen-lock prompt for the app lock.</p>
+<p>The app does <strong>not</strong> collect your location, contacts, photos, messages, call logs, advertising ID,
+or browsing data, and it does not read hardware identifiers such as the IMEI, serial number or Android ID. The
+install ID used for partner sharing is a random number the app makes when it is first opened; a reinstall makes a new
+one, and it is never used for advertising or tracking.</p>
+<p>Android permissions: internet (for Google sign-in, Drive backup and sharing); <strong>notifications</strong>, which
+Android 13 and later ask you to allow, for return reminders, the monthly summary and sharing messages; <strong>alarms
+&amp; reminders</strong>, optional and turned on by you in Android's settings, so the monthly summary arrives at exactly
+8:00; starting after a restart, to set reminders again; and the fingerprint / screen-lock prompt for the app lock. The
+app asks for no storage, camera, contacts or location permission. All notifications are made on the phone; none come
+from a server.</p>
 
 <h2>2. Google access and Drive backup</h2>
 <p>When you turn on backup, the app saves a single file, <code>investment-backup.json</code>, to your Google Drive
-and can restore it later. The backup is stored in your Google account under Google's own terms; the developer has
+and can restore it later. The backup also records which of your phones is the one allowed to change the data. The backup is stored in your Google account under Google's own terms; the developer has
 no access to it.</p>
 <p>The app asks Google for the smallest access it needs. Google's consent screen uses fixed wording for each kind
 of access, so it lists some actions the app never takes:</p>
@@ -85,14 +98,17 @@ of access, so it lists some actions the app never takes:</p>
 <tr><th>Access Google asks you to allow</th><th>What the app actually does</th></tr>
 <tr><td><strong>Google Drive</strong> (<code>drive.file</code>): files you create or open with this app. Google lists
     seeing, uploading, downloading, deleting, sharing and organising those files</td>
-    <td>Only creates, updates, finds and reads its own backup file. It never deletes, shares, moves or renames
-    files, and it cannot see any other file in your Drive</td></tr>
+    <td>Creates, updates, finds and reads its own backup file. If you use partner sharing, it also creates a share
+    file for each partner, shares it with the Gmail address you typed, changes or removes that access, and deletes the
+    share file when you stop sharing. It reads a file another person shared with you only after you pick it (in
+    Google's file picker or Android's file browser). It never moves or renames files, and it cannot see any other file in your Drive</td></tr>
 <tr><td><strong>Your name and profile picture</strong> (<code>profile</code>). Google also mentions gender, preferred
     languages and other public information</td>
     <td>Uses only your name and photo, to show who is signed in. It never reads your gender, languages or other
     profile details</td></tr>
 <tr><td><strong>Your email address</strong> (<code>email</code>)</td>
-    <td>Shows which account is signed in and picks that account for Drive backup</td></tr>
+    <td>Shows which account is signed in, picks that account for Drive backup, and checks that a shared file was
+    meant for you</td></tr>
 <tr><td><strong>Associate you with your personal info on Google</strong> (<code>openid</code>)</td>
     <td>Lets you sign in with your Google account. Nothing else</td></tr>
 </table>
@@ -102,47 +118,76 @@ of access, so it lists some actions the app never takes:</p>
 <p>If you turn on the app lock, unlocking is handled entirely by Android's system biometric prompt. The app never
 receives, stores or sends your fingerprint, face data or screen-lock PIN; it only learns whether unlocking succeeded.</p>
 
-<h2>4. Sharing</h2>
+<h2>4. Partner sharing</h2>
+<p>Partner sharing is off until you use it. When you share investments with a partner:</p>
+<ul>
+  <li>The app makes a share file in <strong>your</strong> Google Drive and shares it with the partner's Gmail address.
+      Google then e-mails the partner, with the note the app adds. You can also send the invite link yourself through
+      WhatsApp, Telegram or Messenger; that message goes through the chat app you choose.</li>
+  <li>The partner opens the file once in Google's file picker. Their phone then writes its name and install ID into the
+      file to ask for access, and you see that request.</li>
+  <li>Only after you tap <strong>Allow</strong> does the file get the investments you chose (with their contributions,
+      returns and share activity, and the names of the partners in them). The partner's access becomes view only. Your
+      other investments are never in the file.</li>
+  <li>On the partner's phone the shared investments are read-only and kept apart from their own data and backup.</li>
+  <li>When you stop sharing, the share file is deleted. The partner's app then removes its copy at its next check.
+      A phone that is no longer allowed hides the data at once and deletes it.</li>
+</ul>
+<p>Google's file picker runs on this website (<code>towfiq-ul.github.io/investment-app/share/</code>) in a browser
+tab opened by the app. The app hands that page your Google access for Drive inside the page address, which never
+reaches a server, and the page only uses it to show the picker. The website has no analytics and keeps nothing.</p>
+<p>If another phone of yours becomes the one allowed to change your data, the old phone stops showing the data at once
+and deletes it after 45 days without use.</p>
+
+<h2>5. Who else gets data</h2>
 <p>We do not sell, rent or share your data with anyone. Data leaves your phone only in these cases, all started by you
 and all sent over encrypted (HTTPS) connections:</p>
 <ul>
-  <li><strong>Google Sign-In and Google Drive</strong> (Google LLC): to sign you in and to save or restore your backup.
+  <li><strong>Google Sign-In and Google Drive</strong> (Google LLC): to sign you in, to save or restore your backup,
+      and to share files for partner sharing.
       See <a href="https://policies.google.com/privacy">Google's Privacy Policy</a>.</li>
+  <li><strong>Partners you choose</strong>: only the investments you share with them, as described above.</li>
+  <li><strong>Apps you send to</strong>: a PDF statement or invite link goes only to the app you pick in Android's
+      share sheet (for example WhatsApp or Gmail), under that app's own terms.</li>
   <li><strong>Google Play in-app review</strong>: if you choose to rate the app, the review is handled by Google Play,
       not by the app.</li>
 </ul>
 <p>The developer operates no servers and receives no copy of your data.</p>
 
-<h2>5. Google API Services – Limited Use</h2>
+<h2>6. Google API Services – Limited Use</h2>
 <p>The app's use and transfer of information received from Google APIs adheres to the
 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
-including the Limited Use requirements. Google user data is used only to provide the sign-in and backup features
-described above, is not transferred to anyone else, is not used for advertising, and is not read by humans.</p>
+including the Limited Use requirements. Google user data is used only to provide the sign-in, backup and partner
+sharing features described above, is shared only with the partners you choose, is not used for advertising, and is
+not read by humans.</p>
 
-<h2>6. Security</h2>
+<h2>7. Security</h2>
 <p>Your data is stored in the app's private storage, which other apps cannot read. Android's automatic cloud backup
-is turned off for the app, so your records are only copied off the phone through the Drive backup you control.
+is turned off for the app, so your records are only copied off the phone through the Drive backup and the shares
+you control. Only one of your phones can change your data; a phone that is not that one never uploads.
 All network traffic uses HTTPS. You can add a fingerprint lock in Profile &amp; settings.</p>
 
-<h2>7. Keeping and deleting your data</h2>
+<h2>8. Keeping and deleting your data</h2>
 <ul>
   <li><strong>Data on your phone:</strong> kept until you delete it. Uninstalling the app, or clearing its storage in
       Android Settings, deletes all of it.</li>
   <li><strong>Drive backup:</strong> delete <code>investment-backup.json</code> from your Google Drive at any time.</li>
+  <li><strong>Shares:</strong> stop sharing in Profile &amp; settings → Partner sharing (this deletes the share file),
+      or delete the <code>investment-share-…</code> files from your Google Drive.</li>
   <li><strong>Google access:</strong> sign out in the app, and/or remove the app's access at
       <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
 </ul>
 <p>Because the developer holds no copy of your data, there is nothing for us to delete on our side.</p>
 
-<h2>8. Children</h2>
+<h2>9. Children</h2>
 <p>The app is a financial record-keeping tool meant for adults. It is not directed at children under 13, and we do
 not knowingly collect data from children.</p>
 
-<h2>9. Changes to this policy</h2>
+<h2>10. Changes to this policy</h2>
 <p>If this policy changes, the new version will be posted on this page with a new effective date. Significant changes
 will also be mentioned in the app's release notes.</p>
 
-<h2>10. Contact</h2>
+<h2>11. Contact</h2>
 <p>Questions about this policy or your data: <a href="mailto:towfiq106@gmail.com">towfiq106@gmail.com</a></p>
 </main>
 </body>
