@@ -73,6 +73,12 @@ investments are shown read-only; only the owner's phone can change them.
   const SCOPE = "https://www.googleapis.com/auth/drive.file";
 
   const q = new URLSearchParams(location.search);
+  // In-app mode: the Investment app shows this page inside itself and passes the signed-in
+  // user's Drive token in the #fragment (never sent to a server). No Google sign-in here, and
+  // the result goes straight back to the app.
+  const inApp = q.get("mode") === "app";
+  const appToken = new URLSearchParams(location.hash.slice(1)).get("token");
+  if (inApp) history.replaceState(null, "", location.pathname + location.search);
   const fileId = (q.get("file") || "").replace(/[^A-Za-z0-9_-]/g, "");
   const sit = q.get("app") === "sit";
   const pkg = sit ? "com.advancedinventorybd.investment.sit" : "com.advancedinventorybd.investment";
@@ -96,13 +102,14 @@ investments are shown read-only; only the owner's phone can change them.
     const view = new google.picker.DocsView(google.picker.ViewId.DOCS)
       .setMode(google.picker.DocsViewMode.LIST)
       .setIncludeFolders(false);
-    if (fileId) view.setFileIds(fileId); else view.setMimeTypes("application/json").setQuery(sit ? "investment-sit-share" : "investment-share");
+    if (fileId) view.setFileIds(fileId);
+    else view.setMimeTypes("application/json").setOwnedByMe(false).setQuery(sit ? "investment-sit-share" : "investment-share");
     new google.picker.PickerBuilder()
       .setAppId(APP_ID)
       .setDeveloperKey(API_KEY)
       .setOAuthToken(token)
       .addView(view)
-      .setTitle("Select the shared file")
+      .setTitle(inApp ? "Shares sent to you" : "Select the shared file")
       .setCallback(onPicked)
       .build()
       .setVisible(true);
@@ -112,11 +119,13 @@ investments are shown read-only; only the owner's phone can change them.
     const action = data[google.picker.Response.ACTION];
     if (action === google.picker.Action.PICKED) {
       const id = data[google.picker.Response.DOCUMENTS][0][google.picker.Document.ID];
+      if (inApp) { location.href = scheme + "://share?file=" + encodeURIComponent(id); return; }
       backBtn.href = backLink(id);
       backBtn.hidden = false;
       startBtn.hidden = true;
       status("Done. Tap Back to Investment.");
     } else if (action === google.picker.Action.CANCEL) {
+      if (inApp) { location.href = scheme + "://share?cancel=1"; return; }
       status("Nothing selected. Tap Continue with Google to try again.");
     }
   }
@@ -127,8 +136,13 @@ investments are shown read-only; only the owner's phone can change them.
   });
 
   // Google Picker (apis.google.com) and Google sign-in (Google Identity Services).
-  window.onPickerApi = () => gapi.load("picker", { callback: () => { pickerReady = true; ready(); } });
+  window.onPickerApi = () => gapi.load("picker", { callback: () => {
+    pickerReady = true;
+    if (inApp && appToken) { token = appToken; showPicker(); return; }
+    ready();
+  } });
   window.onGis = () => {
+    if (inApp) return;
     tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: CLIENT_ID,
       scope: SCOPE,
@@ -141,7 +155,12 @@ investments are shown read-only; only the owner's phone can change them.
     });
     gisReady = true; ready();
   };
-  if (!fileId) status("This link has no file in it; you can still look for the file. Loading…");
+  if (inApp) {
+    document.querySelector("main > p").hidden = true;
+    document.querySelector("main > ol").hidden = true;
+    startBtn.hidden = true;
+    status(appToken ? "Opening Google Drive…" : "Sign in again in the app and try once more.", !appToken);
+  } else if (!fileId) status("This link has no file in it; you can still look for the file. Loading…");
 </script>
 <script async defer src="https://apis.google.com/js/api.js" onload="onPickerApi()"></script>
 <script async defer src="https://accounts.google.com/gsi/client" onload="onGis()"></script>
