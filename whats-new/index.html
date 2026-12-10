@@ -13,13 +13,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
 <style>
-  .jump { list-style:none; display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:0 0 40px; }
+  /* Build picker: sticks under the top bar while the page scrolls */
+  .jump { list-style:none; display:flex; gap:8px; padding:10px 0; margin:0 0 30px; position:sticky; top:68px; z-index:40;
+          overflow-x:auto; scrollbar-width:none; background:rgba(247,246,242,.9); border-bottom:1px solid transparent;
+          -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); transition:border-color .2s, box-shadow .2s; }
+  .jump::-webkit-scrollbar { display:none; }
+  .jump.stuck { border-bottom-color:var(--line); box-shadow:0 10px 18px -16px rgba(16,24,40,.35); }
+  .jump li { flex:none; }
   .jump a { display:inline-flex; align-items:center; min-height:44px; min-width:44px; justify-content:center; padding:8px 14px;
-            border-radius:12px; background:var(--glass); border:1px solid var(--line); color:var(--ink); text-decoration:none; font:600 .95rem var(--f-head); }
+            border-radius:12px; background:#fff; border:1px solid var(--line); color:var(--ink); text-decoration:none; font:600 .95rem var(--f-head); white-space:nowrap; }
   .jump a:hover { border-color:var(--gold-text); color:var(--gold-text); }
+  .jump a[aria-current="true"] { background:var(--navy); border-color:var(--navy); color:#fff; }
   .timeline { list-style:none; margin:0; padding:0 0 96px 28px; position:relative; display:grid; gap:22px; }
   .timeline::before { content:""; position:absolute; left:7px; top:10px; bottom:96px; width:2px; background:linear-gradient(var(--gold),rgba(242,181,68,.1)); }
-  .rel { position:relative; padding:26px 28px; background:var(--glass); border:1px solid var(--line); border-radius:var(--radius); scroll-margin-top:90px; }
+  .rel { position:relative; padding:26px 28px; background:var(--glass); border:1px solid var(--line); border-radius:var(--radius); scroll-margin-top:150px; }
   .rel::before { content:""; position:absolute; left:-27px; top:32px; width:14px; height:14px; border-radius:50%; background:var(--bg); border:3px solid var(--gold); }
   .rel.latest { border-color:rgba(242,181,68,.5); background:linear-gradient(140deg,rgba(242,181,68,.12),rgba(255,255,255,.75)); }
   .rel.latest::before { background:var(--gold); box-shadow:0 0 0 6px rgba(242,181,68,.2); }
@@ -218,6 +225,37 @@
       toc.forEach(function (a, i) { if (i === c) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
     addEventListener('scroll', spy, { passive: true }); spy();
   }
+})();
+</script>
+<script>
+// Build picker: mark the build in view, and show a rule under the picker once it sticks.
+(function () {
+  var bar = document.querySelector('.jump'); if (!bar) return;
+  var links = Array.prototype.slice.call(bar.querySelectorAll('a')), picked = null;
+  var rels = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function update() {
+    bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= 69 && window.scrollY > 0);
+    var cur = 0, line = 170;
+    rels.forEach(function (r, i) { if (r && r.getBoundingClientRect().top - line <= 0) cur = i; });
+    // The last builds can't scroll up to the line: at the bottom of the page, pick the last one.
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = rels.length - 1;
+    // A tapped build stays picked until the reader scrolls by hand.
+    if (picked !== null) cur = picked;
+    links.forEach(function (a, i) {
+      var on = i === cur; a.setAttribute('aria-current', on ? 'true' : 'false');
+      if (on && bar.scrollWidth > bar.clientWidth) {
+        var l = a.offsetLeft - bar.offsetLeft, w = a.offsetWidth;
+        if (l < bar.scrollLeft || l + w > bar.scrollLeft + bar.clientWidth) bar.scrollTo({ left: l - 16, behavior: 'smooth' });
+      }
+    });
+  }
+  links.forEach(function (a, i) { a.addEventListener('click', function () { picked = i; update(); }); });
+  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function (e) {
+    if (picked === null || (e.target.closest && e.target.closest('.jump'))) return;
+    picked = null; update(); }, { passive: true }); });
+  var t = null;
+  window.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(function () { t = null; update(); }); }, { passive: true });
+  window.addEventListener('resize', update); update();
 })();
 </script>
 </body>
