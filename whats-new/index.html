@@ -2,97 +2,78 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a1424">
 <title>What's new in Investment</title>
 <meta name="description" content="Every version and build of the Investment app, newest first, with what each one added.">
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
 <style>
-  /* Layout: navy masthead, then a single build timeline down a gold rail, newest first. Site tokens (index.html). */
-  :root {
-    --navy:#18365D; --navy-2:#0f2542; --gold:#F2B544;
-    --bg:#ffffff; --bg-2:#f4f7fb; --ink:#1b2430; --muted:#5b6675; --line:#e3e7ec;
-    --card:#ffffff; --accent:#18365D; --chip:#eaf0f7; --new:#1baf7a; --new-bg:#e3f6ee;
-    --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
-    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-    --bg:#10161f; --bg-2:#141c27; --ink:#e6ebf1; --muted:#9aa6b4; --line:#253142;
-    --card:#18212e; --accent:#8fb3e3; --chip:#1d2a3b; --new:#4cd3a0; --new-bg:#13342a; color-scheme:dark; } }
-  :root[data-theme="dark"] {
-    --bg:#10161f; --bg-2:#141c27; --ink:#e6ebf1; --muted:#9aa6b4; --line:#253142;
-    --card:#18212e; --accent:#8fb3e3; --chip:#1d2a3b; --new:#4cd3a0; --new-bg:#13342a; color-scheme:dark; }
-
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 var(--font); }
-  a { color:var(--accent); }
-  a:focus-visible { outline:2px solid var(--gold); outline-offset:2px; border-radius:4px; }
-  .wrap { max-width:760px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
-
-  .top { background:linear-gradient(160deg,var(--navy-2),var(--navy) 70%,#1f4677); color:#fff;
-         margin-top:calc(-1 * env(safe-area-inset-top, 0px)); padding-top:calc(env(safe-area-inset-top, 0px) + 20px); padding-bottom:40px; }
-  .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:700; }
-  .brand svg { width:32px; height:32px; flex:none; }
-  .top h1 { font-size:clamp(1.9rem,5vw,2.6rem); line-height:1.15; margin:28px 0 10px; text-wrap:balance; }
-  .top h1 em { font-style:normal; color:var(--gold); }
-  .top p { color:#d7e1ee; margin:0; max-width:560px; }
-  .legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:20px; font-size:.85rem; color:#cfd9e6; }
-  .legend code { font-family:var(--mono); color:#fff; }
-
-  main { padding-block:40px 24px; }
-  .jump { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 32px; padding:0; list-style:none; }
-  .jump a { display:inline-block; padding:3px 10px; border-radius:999px; background:var(--chip); color:var(--ink);
-            text-decoration:none; font:600 .8rem var(--mono); font-variant-numeric:tabular-nums; }
-  .jump a:hover { background:var(--gold); color:#18365D; }
-
-  .timeline { position:relative; display:grid; gap:28px; margin:0; padding:0 0 0 28px; list-style:none; }
-  .timeline::before { content:""; position:absolute; left:7px; top:8px; bottom:8px; width:2px; background:var(--line); }
-  .rel { position:relative; min-width:0; scroll-margin-top:16px; }
-  .rel::before { content:""; position:absolute; left:-28px; top:6px; width:16px; height:16px; border-radius:50%;
-                 background:var(--bg); border:3px solid var(--line); }
-  .rel.latest::before { border-color:var(--gold); background:var(--gold); }
-  .rel.play::before { border-color:var(--gold); }
-  .head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; }
-  .head h2 { margin:0; font-size:1.25rem; line-height:1.3; color:var(--accent); font-variant-numeric:tabular-nums; }
-  .head h2 .b { color:var(--ink); }
-  .date { color:var(--muted); font-size:.88rem; font-variant-numeric:tabular-nums; }
-  .tag { font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 8px; border-radius:999px; }
-  .tag.now { background:var(--new-bg); color:var(--new); }
-  .tag.store { background:var(--chip); color:var(--accent); }
-  .theme { margin:4px 0 8px; color:var(--muted); font-size:.95rem; }
-  .rel ul { margin:0; padding-left:1.15em; display:grid; gap:6px; }
-  .rel li { max-width:65ch; }
-  .rel li b { font-weight:650; }
-  .gap { color:var(--muted); font-size:.9rem; font-style:italic; }
-
-  footer { border-top:1px solid var(--line); padding-block:20px 32px; color:var(--muted); font-size:.88rem; }
-  footer .wrap { display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:space-between; }
-  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior:smooth; } }
+  .jump { list-style:none; display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:0 0 40px; }
+  .jump a { display:inline-flex; align-items:center; min-height:44px; min-width:44px; justify-content:center; padding:8px 14px;
+            border-radius:12px; background:var(--glass); border:1px solid var(--line); color:var(--ink); text-decoration:none; font:600 .95rem var(--f-head); }
+  .jump a:hover { border-color:var(--gold); color:var(--gold); }
+  .timeline { list-style:none; margin:0; padding:0 0 96px 28px; position:relative; display:grid; gap:22px; }
+  .timeline::before { content:""; position:absolute; left:7px; top:10px; bottom:96px; width:2px; background:linear-gradient(var(--gold),rgba(242,181,68,.1)); }
+  .rel { position:relative; padding:26px 28px; background:var(--glass); border:1px solid var(--line); border-radius:var(--radius); scroll-margin-top:90px; }
+  .rel::before { content:""; position:absolute; left:-27px; top:32px; width:14px; height:14px; border-radius:50%; background:var(--bg); border:3px solid var(--gold); }
+  .rel.latest { border-color:rgba(242,181,68,.5); background:linear-gradient(140deg,rgba(242,181,68,.12),rgba(255,255,255,.03)); }
+  .rel.latest::before { background:var(--gold); box-shadow:0 0 0 6px rgba(242,181,68,.2); }
+  .rel .head { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+  .rel h2 { font-size:1.3rem; } .rel h2 .b { color:var(--gold); }
+  .rel .date { color:var(--muted); font-weight:600; }
+  .rel .tag { font:700 .72rem/1 var(--f-head); letter-spacing:.06em; text-transform:uppercase; padding:6px 10px; border-radius:999px; }
+  .rel .tag.now { background:var(--green); color:#052e1f; }
+  .rel .tag.store { background:rgba(242,181,68,.16); color:var(--gold); border:1px solid rgba(242,181,68,.4); }
+  .rel .theme { margin-top:10px; font:600 1.05rem var(--f-head); color:var(--ink); }
+  .rel ul { margin:14px 0 0; padding-left:20px; display:grid; gap:8px; color:#cdd6e2; }
+  .rel ul b { color:var(--ink); }
+  .rel .gap { margin-top:14px; color:var(--muted); font-size:.92rem; font-style:italic; }
+  .page-head code { font:.9em ui-monospace,Menlo,monospace; background:var(--glass-2); padding:2px 6px; border-radius:6px; color:var(--ink); }
+  @media (max-width:600px) { .rel { padding:22px 20px; } }
 </style>
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-
-<header class="top">
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+</svg>
+<header class="bar">
   <div class="wrap">
-    <a class="brand" href="../">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="6 6 52 52" role="img" aria-label="Investment app logo">
-        <rect x="6" y="6" width="52" height="52" rx="12" fill="#18365D" stroke="#ffffff" stroke-opacity=".25"/>
-        <ellipse cx="12.5" cy="40" rx="3.6" ry="2.5" transform="rotate(-30 12.5 40)" fill="#F2B544"/>
-        <path d="M13 39C14 50 28 52 33 41S37 27 42 24" fill="none" stroke="#F2B544" stroke-width="3.5" stroke-linecap="round"/>
-        <circle cx="42" cy="24" r="5" fill="#F2B544"/>
-        <circle cx="42" cy="24" r="2.4" fill="none" stroke="#18365D" stroke-width="1.4"/>
-        <path d="M42 18.5c-4 0-7-2.5-7-6.5 4 0 7 2.5 7 6.5zM42 17.5c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z" fill="#F2B544"/>
-      </svg>
-      Investment
-    </a>
-    <h1>What's new, <em>build by build</em></h1>
-    <p>Every release of the Investment app for Android, newest first. The version is still 1.0.0; each build adds to it.</p>
-    <div class="legend">
-      <span>Find yours: Android Settings → Apps → Investment → <code>v1.0.0(build 20)</code></span>
-    </div>
+    <a class="brand" href="../"><img src="../assets/logo.svg" alt="" width="34" height="34">Investment</a>
+    <nav id="nav" aria-label="Main">
+      <a href="../#personal">For you</a>
+      <a href="../#partners">With partners</a>
+      <a href="../#demo">Try it</a>
+      <a href="../whats-new/" aria-current="page">What's new</a>
+      <a href="../invite/beta-user/">Beta program</a>
+      <a href="../#faq">FAQ</a>
+      <a class="btn btn-gold" href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment">Download</a>
+    </nav>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+      <svg class="ico l" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ico x" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
   </div>
 </header>
-
-<main class="wrap">
-  <ul class="jump" aria-label="Jump to a build">
+<main id="main">
+  <div class="wrap page-head">
+    <a class="crumb" href="../"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg>Home</a>
+    <p class="eyebrow">Release notes</p>
+    <h1>What's new, <em>build by build</em></h1>
+    <p class="lede">Every release of the Investment app for Android, newest first. The version is still 1.0.0; each build adds to it.</p>
+    <div class="meta"><span>Find yours: Android Settings → Apps → Investment → <code>v1.0.0(build 20)</code></span></div>
+  </div>
+  <div class="wrap" style="max-width:900px">
+<ul class="jump" aria-label="Jump to a build">
     <li><a href="#build-20">20</a></li><li><a href="#build-19">19</a></li><li><a href="#build-18">18</a></li>
     <li><a href="#build-17">17</a></li><li><a href="#build-15">15</a></li><li><a href="#build-14">14</a></li>
     <li><a href="#build-13">13</a></li><li><a href="#build-12">12</a></li><li><a href="#build-7">1–11</a></li>
@@ -194,13 +175,36 @@
       </ul>
     </li>
   </ol>
+  </div>
 </main>
-
 <footer>
   <div class="wrap">
-    <span>Investment · a concern of M-Tech</span>
-    <span><a href="../">Home</a> · <a href="../privacy-policy/">Privacy policy</a></span>
+    <span>Investment · Android app</span>
+    <nav aria-label="Footer"><a href="../">Home</a><a href="../whats-new/">What's new</a><a href="../invite/beta-user/">Beta program</a><a href="../privacy-policy/">Privacy policy</a><a href="../delete-data/">Delete your data</a></nav>
+    <small>Google Play and the Google Play logo are trademarks of Google LLC.</small>
   </div>
 </footer>
+<script>
+(function () {
+  var bar = document.querySelector('.bar'), btn = bar.querySelector('.menu');
+  function setOpen(o) { bar.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+  btn.addEventListener('click', function () { setOpen(!bar.classList.contains('open')); });
+  bar.querySelectorAll('nav a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bar.classList.contains('open')) { setOpen(false); btn.focus(); } });
+  var els = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+  } else { els.forEach(function (el) { el.classList.add('in'); }); }
+  // Table of contents: highlight the section in view
+  var toc = [].slice.call(document.querySelectorAll('.toc a'));
+  if (toc.length) {
+    var hs = toc.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    var spy = function () { var y = scrollY + 140, c = 0; hs.forEach(function (h, i) { if (h && h.offsetTop <= y) c = i; });
+      toc.forEach(function (a, i) { if (i === c) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
+    addEventListener('scroll', spy, { passive: true }); spy();
+  }
+})();
+</script>
 </body>
 </html>

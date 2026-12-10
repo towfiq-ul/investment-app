@@ -14,7 +14,12 @@ served by GitHub Pages from the `master` branch root.
 
 Logo: `assets/logo.svg` (vector) and `assets/logo-512.png` (Play Store icon).
 
-The privacy policy source is `privacy-policy.html` in the app project; keep both copies the same.
+Design: every page shares `assets/site.css` (dark navy and gold, Lexend + Source Sans 3 from Google Fonts,
+fixed top menu, footer, glass cards). Page-specific styles sit in each page's own `<style>`.
+The home page also uses `assets/demo.css` and `assets/demo.js` for the interactive demo.
+
+The privacy policy source is `privacy-policy.html` in the app project; keep the **wording** of both copies the same
+(the site copy uses the site layout, with an "On this page" list).
 The app shows this page in a WebView, and the Play listing links to it.
 
 Plain HTML, no build step. Push to `master` to deploy.
