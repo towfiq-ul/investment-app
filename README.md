@@ -7,7 +7,7 @@ served by GitHub Pages from the `master` branch root.
 | --- | --- | --- |
 | Home | `index.html` | https://towfiq-ul.github.io/investment-app/ |
 | Become a beta user (main) | `invite/beta-user/index.html` | https://towfiq-ul.github.io/investment-app/invite/beta-user/ |
-| Become a beta user (old link, same page; keep identical to `invite/beta-user/index.html`) | `invite/tester/index.html` | https://towfiq-ul.github.io/investment-app/invite/tester/ |
+| How to use (step-by-step guide with app screenshots in `assets/guide/`) | `how-to-use/index.html` | https://towfiq-ul.github.io/investment-app/how-to-use/ |
 | What's new (features by build, newest first) | `whats-new/index.html` | https://towfiq-ul.github.io/investment-app/whats-new/ |
 | Privacy policy | `privacy-policy/index.html` | https://towfiq-ul.github.io/investment-app/privacy-policy/ |
 | Delete your data (Play Data safety "Delete data URL") | `delete-data/index.html` | https://towfiq-ul.github.io/investment-app/delete-data/ |

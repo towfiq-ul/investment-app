@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a1424">
+<title>How to use Investment – step-by-step guide</title>
+<meta name="description" content="Step-by-step guide to the Investment Android app with real screenshots: add investments, record returns, split profit between partners, share and back up.">
+<meta property="og:title" content="How to use Investment">
+<meta property="og:image" content="https://towfiq-ul.github.io/investment-app/assets/feature-graphic.jpg?v=2">
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .gtoc { position:sticky; top:68px; z-index:50; background:rgba(10,20,36,.88); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+          border-bottom:1px solid var(--line); }
+  .gtoc ol { list-style:none; margin:0 auto; padding:10px 20px; max-width:1160px; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; }
+  .gtoc ol::-webkit-scrollbar { display:none; }
+  .gtoc a { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; min-height:40px; padding:6px 14px 6px 6px; border-radius:999px;
+            border:1px solid var(--line); background:var(--glass); color:var(--muted); text-decoration:none; font-weight:600; font-size:.92rem; }
+  .gtoc a b { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:rgba(242,181,68,.16); color:var(--gold); font:700 .85rem var(--f-head); }
+  .gtoc a:hover, .gtoc a[aria-current] { color:var(--ink); border-color:rgba(242,181,68,.5); }
+  .gtoc a[aria-current] b { background:var(--gold); color:var(--gold-ink); }
+  .guide { padding:24px 0 72px; }
+  .gpart { font:600 .8rem var(--f-head); letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin:64px 0 0; display:flex; align-items:center; gap:14px; }
+  .gpart::after { content:""; flex:1; height:1px; background:var(--line); }
+  .gstep { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:48px; align-items:start; padding:48px 0; border-bottom:1px solid var(--line); scroll-margin-top:140px; }
+  .gstep:nth-of-type(even) .gtext { order:2; }
+  .gnum { display:inline-block; font:700 .78rem var(--f-head); letter-spacing:.1em; text-transform:uppercase; color:var(--gold-ink); background:var(--gold);
+          padding:6px 12px; border-radius:999px; margin-bottom:14px; }
+  .gtext h2 { font-size:clamp(1.6rem,3vw,2.1rem); }
+  .gtext .lede { margin-top:10px; }
+  .gsteps { margin:22px 0 0; padding:0; list-style:none; counter-reset:g; display:grid; gap:12px; }
+  .gsteps li { counter-increment:g; position:relative; padding:14px 16px 14px 56px; background:var(--glass); border:1px solid var(--line); border-radius:14px; color:#cdd6e2; }
+  .gsteps li::before { content:counter(g); position:absolute; left:14px; top:13px; width:28px; height:28px; border-radius:8px; display:grid; place-items:center;
+                       background:rgba(242,181,68,.16); color:var(--gold); font:700 .9rem var(--f-head); }
+  .gsteps strong { color:var(--ink); }
+  .tip { display:flex; gap:12px; margin-top:16px; padding:14px 16px; border-radius:14px; border:1px solid rgba(52,211,153,.35); background:rgba(52,211,153,.08); color:#cdd6e2; }
+  .tip .ico { color:var(--green); margin-top:2px; }
+  .gshots { display:grid; gap:18px; justify-items:center; }
+  .gshots.n2 { grid-template-columns:1fr 1fr; } .gshots.n3 { grid-template-columns:1fr 1fr 1fr; }
+  .shot { margin:0; width:100%; max-width:300px; }
+  .shot a { display:block; border-radius:26px; padding:7px; background:linear-gradient(160deg,#25395a,#0b1626); border:1px solid var(--line-2);
+            box-shadow:0 24px 50px rgba(0,0,0,.45); cursor:zoom-in; transition:transform .2s var(--ease); }
+  @media (hover:hover) { .shot a:hover { transform:translateY(-4px); } }
+  .shot img { width:100%; height:auto; aspect-ratio:720/1296; border-radius:20px; background:#f3f5f9; }
+  .shot figcaption { text-align:center; margin-top:12px; color:var(--muted); font-weight:600; font-size:.92rem; }
+  @media (max-width:960px) { .gstep { grid-template-columns:1fr; gap:28px; } .gstep:nth-of-type(even) .gtext { order:0; } .gshots.n3 { grid-template-columns:1fr 1fr; } }
+  @media (max-width:520px) { .gshots.n2, .gshots.n3 { grid-template-columns:1fr 1fr; gap:12px; } .shot a { border-radius:18px; padding:5px; } .shot img { border-radius:14px; } }
+  .gcta { margin-top:56px; padding:36px; display:grid; grid-template-columns:1fr auto; gap:28px; align-items:center;
+          border-color:rgba(242,181,68,.45); background:linear-gradient(135deg,rgba(242,181,68,.14),rgba(24,54,93,.5)); }
+  .gcta .play img { height:64px; width:auto; margin:18px 0 0 -8px; }
+  .gcta .qr { width:170px; height:170px; padding:10px; background:#fff; border-radius:16px; }
+  @media (max-width:700px) { .gcta { grid-template-columns:1fr; text-align:center; } .gcta .qr { margin:0 auto; order:-1; } .gcta .play img { margin:18px auto 0; } }
+  /* Lightbox */
+  .lb { position:fixed; inset:0; z-index:3000; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(5,10,20,.9);
+        -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .lb.open { display:flex; }
+  .lb img { max-height:calc(100dvh - 40px); max-width:min(94vw,520px); width:auto; height:auto; border-radius:22px; box-shadow:0 30px 80px rgba(0,0,0,.6); }
+  .lb button { position:absolute; top:16px; right:16px; width:48px; height:48px; border-radius:50%; border:1px solid var(--line-2); background:var(--glass-2);
+               color:var(--ink); cursor:pointer; display:grid; place-items:center; }
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+</svg>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../assets/logo.svg" alt="" width="34" height="34">Investment</a>
+    <nav id="nav" aria-label="Main">
+      <a href="../#personal">For you</a>
+      <a href="../#partners">With partners</a>
+      <a href="../how-to-use/" aria-current="page">How to use</a>
+      <a href="../whats-new/">What's new</a>
+      <a href="../invite/beta-user/">Beta program</a>
+      <a href="../#faq">FAQ</a>
+      <a class="btn btn-gold" href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment">Download</a>
+    </nav>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+      <svg class="ico l" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ico x" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap page-head">
+    <a class="crumb" href="../"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg>Home</a>
+    <p class="eyebrow">Guide</p>
+    <h1>How to use <em>Investment</em></h1>
+    <p class="lede">A step-by-step guide to the Google Play app, from your first sign-in to sharing with partners. Every picture is a real
+      screen from the app, filled with example data (Arif, Nadia and Samir).</p>
+    <div class="meta"><span>For the public app on Google Play, version 1.0.0 (build 20)</span><span>About 10 minutes to read</span></div>
+  </div>
+  <nav class="gtoc" aria-label="Guide steps"><ol><li><a href="#start"><b>1</b>Install and sign in</a></li><li><a href="#add"><b>2</b>Add an investment</a></li><li><a href="#return"><b>3</b>Record a return</a></li><li><a href="#close"><b>4</b>Close an investment</a></li><li><a href="#dashboard"><b>5</b>Read your Dashboard</a></li><li><a href="#summary"><b>6</b>Check every partner and payout</a></li><li><a href="#shares"><b>7</b>Track shares and stocks</a></li><li><a href="#share"><b>8</b>Share with your partners</a></li><li><a href="#settings"><b>9</b>Backup, reminders and statements</a></li><li><a href="#help"><b>10</b>Need help?</a></li></ol></nav>
+  <div class="wrap guide">
+    <p class="gpart">Get started</p>
+    <section class="gstep rv" id="start">
+      <div class="gtext">
+        <p class="gnum">Step 1</p>
+        <h2>Install and sign in</h2>
+        <p class="lede">Get the app from Google Play and sign in with your Google account. That one account keeps your backup in your own Google Drive.</p>
+        <ol class="gsteps"><li>Install <strong>Investment</strong> from Google Play (Android 8.0 or newer).</li><li>Open it and tap <strong>Sign in with Google</strong>. Pick the Google account you want to use.</li><li>New here? The Dashboard opens with a short <strong>Welcome</strong>. Already used the app on another phone? Go to <strong>Profile &amp; settings → Restore from Google Drive</strong>.</li></ol>
+        <p class="tip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>There is no separate account or password to create. Your data stays on your phone and in your own Drive.</span></p>
+      </div>
+      <div class="gshots n2"><figure class="shot"><a href="../assets/guide/g00-splash.webp" class="zoom" aria-label="Open full size: Investment splash screen"><img src="../assets/guide/g00-splash.webp" alt="Investment splash screen" width="720" height="1296" loading="lazy"></a><figcaption>Opening the app</figcaption></figure><figure class="shot"><a href="../assets/guide/g01-sign-in.webp" class="zoom" aria-label="Open full size: Sign in with Google screen"><img src="../assets/guide/g01-sign-in.webp" alt="Sign in with Google screen" width="720" height="1296" loading="lazy"></a><figcaption>Sign in with Google</figcaption></figure></div>
+    </section>
+    <p class="gpart">Your own money</p>
+    <section class="gstep rv" id="add">
+      <div class="gtext">
+        <p class="gnum">Step 2</p>
+        <h2>Add an investment</h2>
+        <p class="lede">Record every taka that goes in: who put it in, how much, when, and into which investment.</p>
+        <ol class="gsteps"><li>Open the <strong>Investment</strong> tab.</li><li>Pick the <strong>Date</strong> and the <strong>Investor</strong>. Tap <strong>+ New investor</strong> to add yourself, a family member or a partner.</li><li>Type the <strong>Amount (৳)</strong> and pick the <strong>Investment</strong>.</li><li>New asset? Tap <strong>+ New investment</strong>, give it a name (for example Shop-0001) and choose <strong>Business</strong> or <strong>Share &amp; Stocks</strong>.</li><li>Tap <strong>Save investment</strong>.</li></ol>
+        <p class="tip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>Add each person's money as its own entry, on the day it went in. That date decides their share of every return after it.</span></p>
+      </div>
+      <div class="gshots n2"><figure class="shot"><a href="../assets/guide/g05-add-investment.webp" class="zoom" aria-label="Open full size: Add investment form with investor, amount and investment"><img src="../assets/guide/g05-add-investment.webp" alt="Add investment form with investor, amount and investment" width="720" height="1296" loading="lazy"></a><figcaption>Add money to an investment</figcaption></figure><figure class="shot"><a href="../assets/guide/g06-new-investment.webp" class="zoom" aria-label="Open full size: New investment name and kind: Business or Share & Stocks"><img src="../assets/guide/g06-new-investment.webp" alt="New investment name and kind: Business or Share & Stocks" width="720" height="1296" loading="lazy"></a><figcaption>Create a new investment</figcaption></figure></div>
+    </section>
+    <section class="gstep rv" id="return">
+      <div class="gtext">
+        <p class="gnum">Step 3</p>
+        <h2>Record a return</h2>
+        <p class="lede">When money comes back, record it once. Investment works out who gets what.</p>
+        <ol class="gsteps"><li>Open the <strong>Return</strong> tab and pick the <strong>Investment</strong>.</li><li>Choose the <strong>Period</strong> the return covers (From and To months) and the <strong>Date received</strong>.</li><li>Type the <strong>Total return (৳)</strong>. The <strong>Split preview</strong> shows each partner's share straight away.</li><li>Check the preview, then tap <strong>Save return</strong>.</li></ol>
+        <p class="tip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>Each return is split by the capital each person held on the date it was received. Someone who joined later gets nothing from earlier returns.</span></p>
+      </div>
+      <div class="gshots n2"><figure class="shot"><a href="../assets/guide/g07-add-return.webp" class="zoom" aria-label="Open full size: Add return form with period and date received"><img src="../assets/guide/g07-add-return.webp" alt="Add return form with period and date received" width="720" height="1296" loading="lazy"></a><figcaption>Period and date received</figcaption></figure><figure class="shot"><a href="../assets/guide/g08-split-preview.webp" class="zoom" aria-label="Open full size: Split preview: 19,800 taka split 9,900, 4,950 and 4,950"><img src="../assets/guide/g08-split-preview.webp" alt="Split preview: 19,800 taka split 9,900, 4,950 and 4,950" width="720" height="1296" loading="lazy"></a><figcaption>The split preview before you save</figcaption></figure></div>
+    </section>
+    <section class="gstep rv" id="close">
+      <div class="gtext">
+        <p class="gnum">Step 4</p>
+        <h2>Close an investment</h2>
+        <p class="lede">Sold the bus or closed the shop? The last return pays everyone's capital back plus their profit.</p>
+        <ol class="gsteps"><li>On the <strong>Return</strong> tab, enter the final amount received.</li><li>Tick <strong>With capital</strong>. The preview shows capital back plus profit (or loss) for each partner.</li><li>Tap <strong>Save and close investment</strong>. The investment is locked; its history stays in Summary and the charts.</li></ol>
+        
+      </div>
+      <div class="gshots n1"><figure class="shot"><a href="../assets/guide/g09-with-capital.webp" class="zoom" aria-label="Open full size: With capital ticked: capital back plus profit for each partner"><img src="../assets/guide/g09-with-capital.webp" alt="With capital ticked: capital back plus profit for each partner" width="720" height="1296" loading="lazy"></a><figcaption>Capital back plus profit</figcaption></figure></div>
+    </section>
+    <section class="gstep rv" id="dashboard">
+      <div class="gtext">
+        <p class="gnum">Step 5</p>
+        <h2>Read your Dashboard</h2>
+        <p class="lede">Your big picture: what you put in, what came back, and how it is trending.</p>
+        <ol class="gsteps"><li>The top cards show <strong>Capital invested</strong>, <strong>Paid to partners</strong>, <strong>Cash yield so far</strong> and the latest month's income.</li><li><strong>Expected returns</strong> lists what is due next, from each investment's return schedule.</li><li><strong>Monthly income by partner</strong>: tap a bar to see each person's amount for that month.</li><li><strong>Profit by period</strong>: switch between <strong>Monthly</strong>, <strong>Half-yearly</strong>, <strong>Yearly</strong> and <strong>Fiscal yr</strong> (July–June), with the change from the period before.</li></ol>
+        
+      </div>
+      <div class="gshots n3"><figure class="shot"><a href="../assets/guide/g02-dashboard.webp" class="zoom" aria-label="Open full size: Dashboard with capital, payouts, yield and expected returns"><img src="../assets/guide/g02-dashboard.webp" alt="Dashboard with capital, payouts, yield and expected returns" width="720" height="1296" loading="lazy"></a><figcaption>Key figures and what is due</figcaption></figure><figure class="shot"><a href="../assets/guide/g03-income-chart.webp" class="zoom" aria-label="Open full size: Monthly income by partner chart"><img src="../assets/guide/g03-income-chart.webp" alt="Monthly income by partner chart" width="720" height="1296" loading="lazy"></a><figcaption>Monthly income by partner</figcaption></figure><figure class="shot"><a href="../assets/guide/g04-profit-period.webp" class="zoom" aria-label="Open full size: Profit by period, half-yearly view"><img src="../assets/guide/g04-profit-period.webp" alt="Profit by period, half-yearly view" width="720" height="1296" loading="lazy"></a><figcaption>Profit by period</figcaption></figure></div>
+    </section>
+    <section class="gstep rv" id="summary">
+      <div class="gtext">
+        <p class="gnum">Step 6</p>
+        <h2>Check every partner and payout</h2>
+        <p class="lede">Summary is your full record. Tap anything to see more, or to edit or delete it.</p>
+        <ol class="gsteps"><li>Open <strong>Summary</strong>. Search, or filter by <strong>Investment</strong>, <strong>Partner</strong>, <strong>Dates</strong> or <strong>Open / closed</strong>.</li><li>Tap a partner for their capital, payouts, ROI and stakes. Tap <strong>Share statement</strong> to send them a PDF.</li><li>Tap an investment for its figures, owners and <strong>Return schedule</strong> (set how often a return is due, and get a reminder).</li><li>Under <strong>Payouts by return</strong>, tap a return to edit or delete it.</li></ol>
+        
+      </div>
+      <div class="gshots n3"><figure class="shot"><a href="../assets/guide/g11-summary.webp" class="zoom" aria-label="Open full size: Summary with filters and partners"><img src="../assets/guide/g11-summary.webp" alt="Summary with filters and partners" width="720" height="1296" loading="lazy"></a><figcaption>Summary and filters</figcaption></figure><figure class="shot"><a href="../assets/guide/g13-partner.webp" class="zoom" aria-label="Open full size: Partner page for Arif"><img src="../assets/guide/g13-partner.webp" alt="Partner page for Arif" width="720" height="1296" loading="lazy"></a><figcaption>A partner's page</figcaption></figure><figure class="shot"><a href="../assets/guide/g14-investment-page.webp" class="zoom" aria-label="Open full size: Investment page with return schedule"><img src="../assets/guide/g14-investment-page.webp" alt="Investment page with return schedule" width="720" height="1296" loading="lazy"></a><figcaption>An investment's page</figcaption></figure></div>
+    </section>
+    <section class="gstep rv" id="shares">
+      <div class="gtext">
+        <p class="gnum">Step 7</p>
+        <h2>Track shares and stocks</h2>
+        <p class="lede">Keep a broker (BO) account as a Share &amp; Stocks investment and see what it holds and earns.</p>
+        <ol class="gsteps"><li>Create the investment as <strong>Share &amp; Stocks</strong> (step 2) and add the money each person deposited.</li><li>On the <strong>Return</strong> tab, pick the BO account and choose what happened: <strong>Buy</strong>, <strong>Sell</strong>, <strong>Bonus</strong>, <strong>Dividend</strong> or <strong>Fee</strong>.</li><li>Open the account from Summary to see cash, cost of shares held, dividends, profit and <strong>Holdings</strong> with average cost.</li></ol>
+        <p class="tip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>Dividends count as profit but not as cash in the account, because they are paid to your bank.</span></p>
+      </div>
+      <div class="gshots n3"><figure class="shot"><a href="../assets/guide/g10-share-activity.webp" class="zoom" aria-label="Open full size: Add activity for a BO account: buy, sell, bonus, dividend, fee"><img src="../assets/guide/g10-share-activity.webp" alt="Add activity for a BO account: buy, sell, bonus, dividend, fee" width="720" height="1296" loading="lazy"></a><figcaption>Record buys, sells and dividends</figcaption></figure><figure class="shot"><a href="../assets/guide/g16-bo-account.webp" class="zoom" aria-label="Open full size: BO account page with cash, dividends and profit"><img src="../assets/guide/g16-bo-account.webp" alt="BO account page with cash, dividends and profit" width="720" height="1296" loading="lazy"></a><figcaption>Account overview</figcaption></figure><figure class="shot"><a href="../assets/guide/g17-holdings.webp" class="zoom" aria-label="Open full size: Holdings with units and average cost"><img src="../assets/guide/g17-holdings.webp" alt="Holdings with units and average cost" width="720" height="1296" loading="lazy"></a><figcaption>Holdings</figcaption></figure></div>
+    </section>
+    <p class="gpart">With partners</p>
+    <section class="gstep rv" id="share">
+      <div class="gtext">
+        <p class="gnum">Step 8</p>
+        <h2>Share with your partners</h2>
+        <p class="lede">Give partners their own read-only view, in their own Investment app, kept up to date through Google Drive.</p>
+        <ol class="gsteps"><li>Open an investment and tap <strong>Share with a partner</strong> (or go to <strong>Profile &amp; settings → Partner sharing</strong>).</li><li>Tick the investments to share and type your partner's <strong>Gmail</strong>, then tap <strong>Share</strong>.</li><li>Google e-mails your partner. You can also send the invite link on WhatsApp, Telegram or Messenger.</li><li>Your partner opens the link on their Android phone and asks for access. You get a notification: tap <strong>Allow</strong>.</li><li>They now see those investments and every split, read-only. Stop sharing at any time and their copy is removed.</li></ol>
+        <p class="tip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>Only your phone can change the records. Partners can look, but never edit.</span></p>
+      </div>
+      <div class="gshots n1"><figure class="shot"><a href="../assets/guide/g15-share-partner.webp" class="zoom" aria-label="Open full size: Share with a partner: pick investments and type the partner's Gmail"><img src="../assets/guide/g15-share-partner.webp" alt="Share with a partner: pick investments and type the partner's Gmail" width="720" height="1296" loading="lazy"></a><figcaption>Pick investments and a Gmail</figcaption></figure></div>
+    </section>
+    <p class="gpart">Settings</p>
+    <section class="gstep rv" id="settings">
+      <div class="gtext">
+        <p class="gnum">Step 9</p>
+        <h2>Backup, reminders and statements</h2>
+        <p class="lede">Everything else lives in <strong>Profile &amp; settings</strong>: tap your picture at the top right.</p>
+        <ol class="gsteps"><li><strong>Google Drive backup</strong>: keep <strong>Back up after every change</strong> on. New phone? Sign in, tap <strong>Restore from Google Drive</strong>, then make that phone the one that changes your data.</li><li><strong>Share statement</strong>: a PDF for one partner or all, for any dates, to send on WhatsApp or e-mail.</li><li><strong>Reminders</strong>: return reminders on the due day, and a <strong>Monthly summary</strong> on the 1st.</li><li><strong>Theme</strong> (light or dark), <strong>Language</strong> (English or বাংলা), the home-screen widget and the <strong>Fingerprint lock</strong>.</li></ol>
+        
+      </div>
+      <div class="gshots n3"><figure class="shot"><a href="../assets/guide/g18-settings-reports.webp" class="zoom" aria-label="Open full size: Settings: partner sharing, statements and reminders"><img src="../assets/guide/g18-settings-reports.webp" alt="Settings: partner sharing, statements and reminders" width="720" height="1296" loading="lazy"></a><figcaption>Sharing, reports, reminders</figcaption></figure><figure class="shot"><a href="../assets/guide/g21-statement.webp" class="zoom" aria-label="Open full size: Share statement dialog: partner and dates"><img src="../assets/guide/g21-statement.webp" alt="Share statement dialog: partner and dates" width="720" height="1296" loading="lazy"></a><figcaption>PDF statement</figcaption></figure><figure class="shot"><a href="../assets/guide/g19-settings-security.webp" class="zoom" aria-label="Open full size: Settings: theme, language, widget and fingerprint lock"><img src="../assets/guide/g19-settings-security.webp" alt="Settings: theme, language, widget and fingerprint lock" width="720" height="1296" loading="lazy"></a><figcaption>Appearance and security</figcaption></figure></div>
+    </section>
+    <section class="gstep rv" id="help">
+      <div class="gtext">
+        <p class="gnum">Step 10</p>
+        <h2>Need help?</h2>
+        <p class="lede">Find the app version, contact the developer or rate the app from <strong>Profile &amp; settings → About Investment</strong>.</p>
+        <ol class="gsteps"><li>Write to <a href="mailto:towfiq106@gmail.com">towfiq106@gmail.com</a> with any question or idea.</li><li>See what changed in each build on <a href="../whats-new/">What's new</a>.</li><li>Want new versions first? <a href="../invite/beta-user/">Become a beta user</a>.</li></ol>
+        
+      </div>
+      <div class="gshots n1"><figure class="shot"><a href="../assets/guide/g20-about.webp" class="zoom" aria-label="Open full size: About screen with developer and contact"><img src="../assets/guide/g20-about.webp" alt="About screen with developer and contact" width="720" height="1296" loading="lazy"></a><figcaption>About Investment</figcaption></figure></div>
+    </section>
+    <div class="glass gcta rv">
+      <div>
+        <p class="eyebrow">Ready?</p>
+        <h2>Get Investment on Google Play</h2>
+        <p class="lede">Free for every Android phone (8.0 or newer). Install it, sign in with Google and add your first investment in minutes.</p>
+        <a class="play" href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment"><img src="../assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250" loading="lazy"></a>
+      </div>
+      <img class="qr" src="../assets/play-qr.svg" alt="QR code for Investment on Google Play" width="170" height="170" loading="lazy">
+    </div>
+  </div>
+</main>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Screenshot" hidden>
+  <img alt="">
+  <button type="button" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+</div>
+<script>
+(function () {
+  // Step bar: highlight the step in view
+  var links = [].slice.call(document.querySelectorAll('.gtoc a'));
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function spy() {
+    var y = scrollY + 180, c = -1;
+    secs.forEach(function (s, i) { if (s && s.offsetTop <= y) c = i; });
+    links.forEach(function (a, i) {
+      if (i === c) { if (!a.hasAttribute('aria-current')) { a.setAttribute('aria-current', 'step'); a.scrollIntoView({ block: 'nearest', inline: 'center' }); } }
+      else a.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll', spy, { passive: true }); spy();
+  // Lightbox for screenshots
+  var lb = document.getElementById('lb'), img = lb.querySelector('img'), btn = lb.querySelector('button'), last = null;
+  function close() { lb.classList.remove('open'); lb.hidden = true; document.body.style.overflow = ''; if (last) last.focus(); }
+  document.querySelectorAll('.zoom').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault(); last = a;
+      var i = a.querySelector('img'); img.src = i.src; img.alt = i.alt;
+      lb.hidden = false; lb.classList.add('open'); document.body.style.overflow = 'hidden'; btn.focus();
+    });
+  });
+  btn.addEventListener('click', close);
+  lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
+})();
+</script>
+<footer>
+  <div class="wrap">
+    <span>Investment · Android app</span>
+    <nav aria-label="Footer"><a href="../">Home</a><a href="../how-to-use/">How to use</a><a href="../whats-new/">What's new</a><a href="../invite/beta-user/">Beta program</a><a href="../privacy-policy/">Privacy policy</a><a href="../delete-data/">Delete your data</a></nav>
+    <small>Google Play and the Google Play logo are trademarks of Google LLC.</small>
+  </div>
+</footer>
+<script>
+(function () {
+  var bar = document.querySelector('.topbar'), btn = bar.querySelector('.menu');
+  function setOpen(o) { bar.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+  btn.addEventListener('click', function () { setOpen(!bar.classList.contains('open')); });
+  bar.querySelectorAll('nav a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bar.classList.contains('open')) { setOpen(false); btn.focus(); } });
+  var els = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+  } else { els.forEach(function (el) { el.classList.add('in'); }); }
+  // Table of contents: highlight the section in view
+  var toc = [].slice.call(document.querySelectorAll('.toc a'));
+  if (toc.length) {
+    var hs = toc.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    var spy = function () { var y = scrollY + 140, c = 0; hs.forEach(function (h, i) { if (h && h.offsetTop <= y) c = i; });
+      toc.forEach(function (a, i) { if (i === c) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
+    addEventListener('scroll', spy, { passive: true }); spy();
+  }
+})();
+</script>
+</body>
+</html>

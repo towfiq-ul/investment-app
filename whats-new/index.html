@@ -46,13 +46,13 @@
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
 </svg>
-<header class="bar">
+<header class="topbar">
   <div class="wrap">
     <a class="brand" href="../"><img src="../assets/logo.svg" alt="" width="34" height="34">Investment</a>
     <nav id="nav" aria-label="Main">
       <a href="../#personal">For you</a>
       <a href="../#partners">With partners</a>
-      <a href="../#demo">Try it</a>
+      <a href="../how-to-use/">How to use</a>
       <a href="../whats-new/" aria-current="page">What's new</a>
       <a href="../invite/beta-user/">Beta program</a>
       <a href="../#faq">FAQ</a>
@@ -180,13 +180,13 @@
 <footer>
   <div class="wrap">
     <span>Investment · Android app</span>
-    <nav aria-label="Footer"><a href="../">Home</a><a href="../whats-new/">What's new</a><a href="../invite/beta-user/">Beta program</a><a href="../privacy-policy/">Privacy policy</a><a href="../delete-data/">Delete your data</a></nav>
+    <nav aria-label="Footer"><a href="../">Home</a><a href="../how-to-use/">How to use</a><a href="../whats-new/">What's new</a><a href="../invite/beta-user/">Beta program</a><a href="../privacy-policy/">Privacy policy</a><a href="../delete-data/">Delete your data</a></nav>
     <small>Google Play and the Google Play logo are trademarks of Google LLC.</small>
   </div>
 </footer>
 <script>
 (function () {
-  var bar = document.querySelector('.bar'), btn = bar.querySelector('.menu');
+  var bar = document.querySelector('.topbar'), btn = bar.querySelector('.menu');
   function setOpen(o) { bar.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
   btn.addEventListener('click', function () { setOpen(!bar.classList.contains('open')); });
   bar.querySelectorAll('nav a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });

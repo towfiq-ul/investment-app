@@ -241,14 +241,14 @@
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-7M14 8h6v6"/></symbol>
 </svg>
 
-<header class="bar">
+<header class="topbar">
   <div class="wrap">
     <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">Investment</a>
     <nav id="nav" aria-label="Main">
       <a href="#personal">For you</a>
       <a href="#partners">With partners</a>
       <a href="#demo">Try it</a>
-      <a href="#how">How it works</a>
+      <a href="how-to-use/">How to use</a>
       <a href="whats-new/">What's new</a>
       <a href="#faq">FAQ</a>
       <a class="btn btn-gold" href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment">Download</a>
@@ -558,6 +558,7 @@
       <li class="glass rv"><h3>Close when it ends</h3><p>Tick "With capital" on the final return. Everyone gets capital back plus profit.</p></li>
       <li class="glass rv"><h3>Check anytime</h3><p>Dashboard for the big picture, Summary for every partner and every payout.</p></li>
     </ol>
+    <p class="rv" style="text-align:center;margin-top:32px"><a class="btn btn-ghost" href="how-to-use/">Read the full guide, with screenshots</a></p>
   </div>
 </section>
 
@@ -633,7 +634,7 @@
 <footer>
   <div class="wrap">
     <span>Investment · Android app</span>
-    <nav aria-label="Footer"><a href="whats-new/">What's new</a><a href="invite/beta-user/">Beta program</a><a href="privacy-policy/">Privacy policy</a><a href="delete-data/">Delete your data</a><a href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment">Google Play</a></nav>
+    <nav aria-label="Footer"><a href="how-to-use/">How to use</a><a href="whats-new/">What's new</a><a href="invite/beta-user/">Beta program</a><a href="privacy-policy/">Privacy policy</a><a href="delete-data/">Delete your data</a><a href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment">Google Play</a></nav>
     <small>Google Play and the Google Play logo are trademarks of Google LLC.</small>
   </div>
 </footer>
@@ -642,7 +643,7 @@
 <script>
 (function () {
   // Mobile menu
-  var bar = document.querySelector('.bar'), btn = bar.querySelector('.menu');
+  var bar = document.querySelector('.topbar'), btn = bar.querySelector('.menu');
   function setOpen(o) { bar.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
   btn.addEventListener('click', function () { setOpen(!bar.classList.contains('open')); });
   bar.querySelectorAll('nav a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });

@@ -13,6 +13,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
 
+<style>
+  .glance { list-style:none; padding:0; margin:32px 0 0; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .glance li { padding:20px; display:flex; flex-direction:column; gap:4px; }
+  .glance .ico { color:var(--gold); width:26px; height:26px; margin-bottom:8px; }
+  .glance b { font:600 1.02rem var(--f-head); }
+  .glance span { color:var(--muted); font-size:.95rem; }
+  @media (max-width:900px) { .glance { grid-template-columns:1fr 1fr; } }
+  @media (max-width:480px) { .glance { grid-template-columns:1fr; } }
+  .pactions { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+  .toc summary { list-style:none; cursor:pointer; font:600 .75rem var(--f-head); letter-spacing:.12em; text-transform:uppercase;
+                 color:var(--gold); display:flex; justify-content:space-between; align-items:center; min-height:28px; }
+  .toc summary::-webkit-details-marker { display:none; }
+  .toc summary::after { content:"+"; font-size:1.2rem; letter-spacing:0; }
+  .toc details[open] summary::after { content:"–"; }
+  .toc details[open] summary { margin-bottom:10px; }
+  @media (min-width:901px) { .toc summary { pointer-events:none; } .toc summary::after { display:none; } }
+</style>
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -23,13 +40,13 @@
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
 </svg>
-<header class="bar">
+<header class="topbar">
   <div class="wrap">
     <a class="brand" href="../"><img src="../assets/logo.svg" alt="" width="34" height="34">Investment</a>
     <nav id="nav" aria-label="Main">
       <a href="../#personal">For you</a>
       <a href="../#partners">With partners</a>
-      <a href="../#demo">Try it</a>
+      <a href="../how-to-use/">How to use</a>
       <a href="../whats-new/">What's new</a>
       <a href="../invite/beta-user/">Beta program</a>
       <a href="../#faq">FAQ</a>
@@ -47,9 +64,23 @@
     <p class="eyebrow">Legal</p>
     <h1>Privacy <em>Policy</em></h1>
     <div class="meta"><span>Investment (Android app)</span><span>Effective date: 27 November 2026</span></div>
+    <ul class="glance" aria-label="At a glance">
+      <li class="glass rv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
+        <b>On your phone</b><span>Your records stay on your phone.</span></li>
+      <li class="glass rv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 9a4.5 4.5 0 0 1-1 9H7z"/></svg>
+        <b>Your own Drive</b><span>Backups go to your Google Drive, nowhere else.</span></li>
+      <li class="glass rv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 6"/></svg>
+        <b>Partners you choose</b><span>Only the investments you share, with only them.</span></li>
+      <li class="glass rv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+        <b>No servers, no tracking</b><span>No ads, no analytics. We never receive your data.</span></li>
+    </ul>
+    <div class="pactions">
+      <a class="btn btn-ghost" href="../delete-data/">Delete your data</a>
+      <a class="btn btn-ghost" href="mailto:towfiq106@gmail.com?subject=Investment%20privacy">Ask a question</a>
+    </div>
   </div>
   <div class="wrap doc">
-    <nav class="glass toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#1-data-the-app-handles">1. Data the app handles</a></li><li><a href="#2-google-access-and-drive-backup">2. Google access and Drive backup</a></li><li><a href="#3-fingerprint-app-lock">3. Fingerprint / app lock</a></li><li><a href="#4-partner-sharing">4. Partner sharing</a></li><li><a href="#5-who-else-gets-data">5. Who else gets data</a></li><li><a href="#6-google-api-services-limited-use">6. Google API Services – Limited Use</a></li><li><a href="#7-security">7. Security</a></li><li><a href="#8-keeping-and-deleting-your-data">8. Keeping and deleting your data</a></li><li><a href="#9-children">9. Children</a></li><li><a href="#10-changes-to-this-policy">10. Changes to this policy</a></li><li><a href="#11-contact">11. Contact</a></li></ol></nav>
+    <nav class="glass toc" aria-label="On this page"><details id="tocd"><summary>On this page</summary><ol><li><a href="#1-data-the-app-handles">1. Data the app handles</a></li><li><a href="#2-google-access-and-drive-backup">2. Google access and Drive backup</a></li><li><a href="#3-fingerprint-app-lock">3. Fingerprint / app lock</a></li><li><a href="#4-partner-sharing">4. Partner sharing</a></li><li><a href="#5-who-else-gets-data">5. Who else gets data</a></li><li><a href="#6-google-api-services-limited-use">6. Google API Services – Limited Use</a></li><li><a href="#7-security">7. Security</a></li><li><a href="#8-keeping-and-deleting-your-data">8. Keeping and deleting your data</a></li><li><a href="#9-children">9. Children</a></li><li><a href="#10-changes-to-this-policy">10. Changes to this policy</a></li><li><a href="#11-contact">11. Contact</a></li></ol></details></nav>
     <article class="prose">
 <p class="glass callout">In short: your investment records stay on your phone. If you turn on backup, a copy is
 saved to <strong>your own</strong> Google Drive. If you share investments with a partner, only those
@@ -201,13 +232,13 @@ will also be mentioned in the app's release notes.</p>
 <footer>
   <div class="wrap">
     <span>Investment · Android app</span>
-    <nav aria-label="Footer"><a href="../">Home</a><a href="../whats-new/">What's new</a><a href="../invite/beta-user/">Beta program</a><a href="../privacy-policy/">Privacy policy</a><a href="../delete-data/">Delete your data</a></nav>
+    <nav aria-label="Footer"><a href="../">Home</a><a href="../how-to-use/">How to use</a><a href="../whats-new/">What's new</a><a href="../invite/beta-user/">Beta program</a><a href="../privacy-policy/">Privacy policy</a><a href="../delete-data/">Delete your data</a></nav>
     <small>Google Play and the Google Play logo are trademarks of Google LLC.</small>
   </div>
 </footer>
 <script>
 (function () {
-  var bar = document.querySelector('.bar'), btn = bar.querySelector('.menu');
+  var bar = document.querySelector('.topbar'), btn = bar.querySelector('.menu');
   function setOpen(o) { bar.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
   btn.addEventListener('click', function () { setOpen(!bar.classList.contains('open')); });
   bar.querySelectorAll('nav a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
@@ -217,6 +248,14 @@ will also be mentioned in the app's release notes.</p>
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
     els.forEach(function (el) { io.observe(el); });
   } else { els.forEach(function (el) { el.classList.add('in'); }); }
+  // On this page: open on wide screens, collapsed on phones (closes after picking a section)
+  var tocd = document.getElementById('tocd');
+  if (tocd) {
+    var wide = matchMedia('(min-width:901px)');
+    var syncToc = function () { tocd.open = wide.matches; }; syncToc();
+    if (wide.addEventListener) wide.addEventListener('change', syncToc);
+    tocd.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { if (!wide.matches) tocd.open = false; }); });
+  }
   // Table of contents: highlight the section in view
   var toc = [].slice.call(document.querySelectorAll('.toc a'));
   if (toc.length) {

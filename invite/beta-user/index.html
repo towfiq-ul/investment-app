@@ -18,6 +18,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/site.css">
 <style>
+  .bhero { display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; }
+  .bctas { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+  .bfacts { list-style:none; padding:0; margin:22px 0 0; display:flex; flex-wrap:wrap; gap:8px 22px; color:var(--muted); font-weight:600; }
+  .bfacts li { display:flex; align-items:center; gap:8px; } .bfacts .ico { width:18px; height:18px; color:var(--green); stroke-width:2.6; }
+  .perks { padding:28px; border-color:rgba(242,181,68,.45); background:linear-gradient(150deg,rgba(242,181,68,.12),rgba(255,255,255,.03)); }
+  .perks ul { list-style:none; padding:0; margin:0; display:grid; gap:18px; }
+  .perks li { display:flex; gap:14px; align-items:flex-start; }
+  .perks .pi { flex:none; width:42px; height:42px; border-radius:12px; display:grid; place-items:center; color:var(--gold);
+               background:rgba(242,181,68,.12); border:1px solid rgba(242,181,68,.3); }
+  .perks b { display:block; font:600 1.05rem var(--f-head); }
+  .perks span:not(.pi) { color:var(--muted); font-size:.97rem; }
+  @media (max-width:860px) { .bhero { grid-template-columns:1fr; gap:32px; } }
+  #join { scroll-margin-top:90px; }
   .need { display:flex; gap:14px; align-items:flex-start; padding:20px 22px; margin-bottom:48px; }
   .need .ico { color:var(--gold); margin-top:2px; }
   .need p { color:#cdd6e2; }
@@ -51,13 +64,13 @@
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
 </svg>
-<header class="bar">
+<header class="topbar">
   <div class="wrap">
     <a class="brand" href="../../"><img src="../../assets/logo.svg" alt="" width="34" height="34">Investment</a>
     <nav id="nav" aria-label="Main">
       <a href="../../#personal">For you</a>
       <a href="../../#partners">With partners</a>
-      <a href="../../#demo">Try it</a>
+      <a href="../../how-to-use/">How to use</a>
       <a href="../../whats-new/">What's new</a>
       <a href="../../invite/beta-user/" aria-current="page">Beta program</a>
       <a href="../../#faq">FAQ</a>
@@ -70,19 +83,43 @@
   </div>
 </header>
 <main id="main">
-  <div class="wrap page-head">
-    <a class="crumb" href="../../"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg>Home</a>
-    <p class="eyebrow">Beta program on Google Play</p>
-    <h1>Become a <em>beta user</em></h1>
-    <p class="lede">Investment is on Google Play for everyone. As a beta user you get each new version before everyone else, and help shape what it becomes. Joining takes about two minutes and is free.</p>
-    <p class="glass alt-cta">Just want the app? <a href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment">Get it on Google Play</a>, no need to join.</p>
+  <div class="wrap page-head bhero">
+    <div>
+      <a class="crumb" href="../../"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg>Home</a>
+      <p class="eyebrow">Beta program on Google Play</p>
+      <h1>Become a <em>beta user</em></h1>
+      <p class="lede">Investment is on Google Play for everyone. As a beta user you get each new version before everyone else,
+        and help shape what it becomes.</p>
+      <div class="bctas">
+        <a class="btn btn-gold" href="#join">Join in 4 steps</a>
+        <a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment">Just want the app?</a>
+      </div>
+      <ul class="bfacts">
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Free</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>About 2 minutes</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Leave any time</li>
+      </ul>
+    </div>
+    <div class="glass perks rv">
+      <p class="eyebrow">What you get</p>
+      <ul>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 22v-4M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M2 12h6M16 12h6"/></svg></span>
+          <div><b>New versions first</b><span>Each new build reaches you before it goes out to everyone.</span></div></li>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <div><b>A direct line to us</b><span>Your feedback is private and goes straight to the developer.</span></div></li>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></span>
+          <div><b>Shape what comes next</b><span>Ideas from beta users decide what gets built.</span></div></li>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg></span>
+          <div><b>Keep your data</b><span>Same app, same records. Leave any time and get the public versions.</span></div></li>
+      </ul>
+    </div>
   </div>
 
   <section style="padding-top:8px">
     <div class="wrap">
       <div class="glass need rv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
         <p><strong>You need:</strong> an Android phone (Android 8.0 or newer) with the Google Play Store, and a Google (Gmail) account. iPhones are not supported.</p></div>
-      <div class="head rv">
+      <div class="head rv" id="join">
         <p class="eyebrow">How to join</p>
         <h2>Four steps</h2>
         <p class="lede">Use the same Google account for every step: the one signed in to the Play Store on your phone (open Play Store and tap your profile picture to check).</p>
@@ -102,7 +139,8 @@
               <small>On a computer? Scan the code with your phone's camera.</small></div>
           </div></li>
         <li class="glass rv"><h3>Try new versions</h3>
-          <p>Use the app as usual. When a new version arrives, try what changed and tell us what you think. Stay in the group to keep getting beta versions.</p></li>
+          <p>Use the app as usual. When a new version arrives, try what changed and tell us what you think. Stay in the group to keep getting beta versions.</p>
+          <a class="btn btn-ghost" href="../../whats-new/">See what's new, build by build</a></li>
       </ol>
     </div>
   </section>
@@ -131,13 +169,13 @@
 <footer>
   <div class="wrap">
     <span>Investment · Android app</span>
-    <nav aria-label="Footer"><a href="../../">Home</a><a href="../../whats-new/">What's new</a><a href="../../invite/beta-user/">Beta program</a><a href="../../privacy-policy/">Privacy policy</a><a href="../../delete-data/">Delete your data</a></nav>
+    <nav aria-label="Footer"><a href="../../">Home</a><a href="../../how-to-use/">How to use</a><a href="../../whats-new/">What's new</a><a href="../../invite/beta-user/">Beta program</a><a href="../../privacy-policy/">Privacy policy</a><a href="../../delete-data/">Delete your data</a></nav>
     <small>Google Play and the Google Play logo are trademarks of Google LLC.</small>
   </div>
 </footer>
 <script>
 (function () {
-  var bar = document.querySelector('.bar'), btn = bar.querySelector('.menu');
+  var bar = document.querySelector('.topbar'), btn = bar.querySelector('.menu');
   function setOpen(o) { bar.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
   btn.addEventListener('click', function () { setOpen(!bar.classList.contains('open')); });
   bar.querySelectorAll('nav a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
