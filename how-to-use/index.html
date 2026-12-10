@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a1424">
+<meta name="theme-color" content="#F7F6F2">
 <title>How to use Investment – step-by-step guide</title>
 <meta name="description" content="Step-by-step guide to the Investment Android app with real screenshots: add investments, record returns, split profit between partners, share and back up.">
 <meta property="og:title" content="How to use Investment">
@@ -15,17 +15,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
 <style>
-  .gtoc { position:sticky; top:68px; z-index:50; background:rgba(10,20,36,.88); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  .gtoc { position:sticky; top:68px; z-index:50; background:rgba(247,246,242,.9); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
           border-bottom:1px solid var(--line); }
   .gtoc ol { list-style:none; margin:0 auto; padding:10px 20px; max-width:1160px; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; }
   .gtoc ol::-webkit-scrollbar { display:none; }
   .gtoc a { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; min-height:40px; padding:6px 14px 6px 6px; border-radius:999px;
             border:1px solid var(--line); background:var(--glass); color:var(--muted); text-decoration:none; font-weight:600; font-size:.92rem; }
-  .gtoc a b { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:rgba(242,181,68,.16); color:var(--gold); font:700 .85rem var(--f-head); }
+  .gtoc a b { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:rgba(242,181,68,.16); color:var(--gold-text); font:700 .85rem var(--f-head); }
   .gtoc a:hover, .gtoc a[aria-current] { color:var(--ink); border-color:rgba(242,181,68,.5); }
   .gtoc a[aria-current] b { background:var(--gold); color:var(--gold-ink); }
   .guide { padding:24px 0 72px; }
-  .gpart { font:600 .8rem var(--f-head); letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin:64px 0 0; display:flex; align-items:center; gap:14px; }
+  .gpart { font:600 .8rem var(--f-head); letter-spacing:.14em; text-transform:uppercase; color:var(--gold-text); margin:64px 0 0; display:flex; align-items:center; gap:14px; }
   .gpart::after { content:""; flex:1; height:1px; background:var(--line); }
   .gstep { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:48px; align-items:start; padding:48px 0; border-bottom:1px solid var(--line); scroll-margin-top:140px; }
   .gstep:nth-of-type(even) .gtext { order:2; }
@@ -34,24 +34,24 @@
   .gtext h2 { font-size:clamp(1.6rem,3vw,2.1rem); }
   .gtext .lede { margin-top:10px; }
   .gsteps { margin:22px 0 0; padding:0; list-style:none; counter-reset:g; display:grid; gap:12px; }
-  .gsteps li { counter-increment:g; position:relative; padding:14px 16px 14px 56px; background:var(--glass); border:1px solid var(--line); border-radius:14px; color:#cdd6e2; }
+  .gsteps li { counter-increment:g; position:relative; padding:14px 16px 14px 56px; background:var(--glass); border:1px solid var(--line); border-radius:14px; color:#3A4556; }
   .gsteps li::before { content:counter(g); position:absolute; left:14px; top:13px; width:28px; height:28px; border-radius:8px; display:grid; place-items:center;
-                       background:rgba(242,181,68,.16); color:var(--gold); font:700 .9rem var(--f-head); }
+                       background:rgba(242,181,68,.16); color:var(--gold-text); font:700 .9rem var(--f-head); }
   .gsteps strong { color:var(--ink); }
-  .tip { display:flex; gap:12px; margin-top:16px; padding:14px 16px; border-radius:14px; border:1px solid rgba(52,211,153,.35); background:rgba(52,211,153,.08); color:#cdd6e2; }
+  .tip { display:flex; gap:12px; margin-top:16px; padding:14px 16px; border-radius:14px; border:1px solid rgba(14,122,79,.35); background:rgba(14,122,79,.07); color:#3A4556; }
   .tip .ico { color:var(--green); margin-top:2px; }
   .gshots { display:grid; gap:18px; justify-items:center; }
   .gshots.n2 { grid-template-columns:1fr 1fr; } .gshots.n3 { grid-template-columns:1fr 1fr 1fr; }
   .shot { margin:0; width:100%; max-width:300px; }
   .shot a { display:block; border-radius:26px; padding:7px; background:linear-gradient(160deg,#25395a,#0b1626); border:1px solid var(--line-2);
-            box-shadow:0 24px 50px rgba(0,0,0,.45); cursor:zoom-in; transition:transform .2s var(--ease); }
+            box-shadow:0 24px 50px rgba(16,24,40,.14); cursor:zoom-in; transition:transform .2s var(--ease); }
   @media (hover:hover) { .shot a:hover { transform:translateY(-4px); } }
   .shot img { width:100%; height:auto; aspect-ratio:720/1296; border-radius:20px; background:#f3f5f9; }
   .shot figcaption { text-align:center; margin-top:12px; color:var(--muted); font-weight:600; font-size:.92rem; }
   @media (max-width:960px) { .gstep { grid-template-columns:1fr; gap:28px; } .gstep:nth-of-type(even) .gtext { order:0; } .gshots.n3 { grid-template-columns:1fr 1fr; } }
   @media (max-width:520px) { .gshots.n2, .gshots.n3 { grid-template-columns:1fr 1fr; gap:12px; } .shot a { border-radius:18px; padding:5px; } .shot img { border-radius:14px; } }
   .gcta { margin-top:56px; padding:36px; display:grid; grid-template-columns:1fr auto; gap:28px; align-items:center;
-          border-color:rgba(242,181,68,.45); background:linear-gradient(135deg,rgba(242,181,68,.14),rgba(24,54,93,.5)); }
+          border-color:rgba(242,181,68,.45); background:linear-gradient(135deg,rgba(242,181,68,.14),rgba(227,234,243,.9)); }
   .gcta .play img { height:64px; width:auto; margin:18px 0 0 -8px; }
   .gcta .qr { width:170px; height:170px; padding:10px; background:#fff; border-radius:16px; }
   @media (max-width:700px) { .gcta { grid-template-columns:1fr; text-align:center; } .gcta .qr { margin:0 auto; order:-1; } .gcta .play img { margin:18px auto 0; } }

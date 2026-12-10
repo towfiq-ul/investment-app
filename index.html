@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a1424">
+<meta name="theme-color" content="#F7F6F2">
 <title>Investment – Track every investment and profit</title>
 <meta name="description" content="Investment is a free Android app to track your own investments and profit, and to split every return fairly between partners, to the last paisa.">
 <meta property="og:title" content="Investment – Track every investment and profit">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/demo.css">
 <link rel="stylesheet" href="assets/site.css">
 <style>
@@ -24,13 +24,13 @@
   .hero .wrap { display:grid; grid-template-columns:1.08fr .92fr; gap:56px; align-items:center; }
   .tag { display:inline-flex; align-items:center; gap:10px; padding:7px 14px 7px 8px; border-radius:999px; background:var(--glass);
          border:1px solid var(--line-2); font-weight:600; font-size:.92rem; color:var(--ink); margin-bottom:24px; }
-  .tag b { background:var(--green); color:#052e1f; font:700 .72rem/1 var(--f-head); letter-spacing:.06em; padding:5px 8px; border-radius:999px; }
+  .tag b { background:var(--green); color:#FFFFFF; font:700 .72rem/1 var(--f-head); letter-spacing:.06em; padding:5px 8px; border-radius:999px; }
   .hero h1 { font-size:clamp(2.2rem,4.8vw,3.6rem); font-weight:700; text-wrap:balance; }
-  .hero h1 span { display:block; color:var(--gold); }
+  .hero h1 span { display:block; color:var(--gold-text); }
   .hero .lede { font-size:1.18rem; margin-top:20px; }
   .get { display:flex; align-items:center; gap:22px; margin-top:34px; padding:16px 22px 16px 16px; width:fit-content; max-width:100%;
-         border-radius:22px; background:linear-gradient(135deg,rgba(242,181,68,.14),rgba(255,255,255,.04));
-         border:1px solid rgba(242,181,68,.55); box-shadow:0 0 0 6px rgba(242,181,68,.07), 0 24px 50px rgba(0,0,0,.35); }
+         border-radius:22px; background:linear-gradient(135deg,rgba(242,181,68,.14),rgba(255,255,255,.75));
+         border:1px solid rgba(242,181,68,.55); box-shadow:0 0 0 6px rgba(242,181,68,.07), 0 24px 50px rgba(16,24,40,.10); }
   .get .qr { width:148px; height:148px; padding:8px; border-radius:14px; background:#fff; flex:none; }
   .get strong { display:block; font:600 1.2rem var(--f-head); }
   .get small { display:block; color:var(--muted); font-size:.95rem; line-height:1.45; margin:4px 0 10px; }
@@ -42,10 +42,10 @@
 
   .stage { position:relative; justify-self:center; width:min(340px,82vw); }
   .phone { position:relative; border-radius:42px; padding:10px; background:linear-gradient(160deg,#25395a,#0b1626);
-           border:1px solid var(--line-2); box-shadow:0 40px 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.15); }
+           border:1px solid var(--line-2); box-shadow:0 40px 90px rgba(16,24,40,.18), inset 0 1px 0 rgba(255,255,255,.15); }
   .phone img { border-radius:32px; aspect-ratio:9/16; width:100%; height:auto; object-fit:cover; background:var(--navy); }
-  .float { position:absolute; padding:14px 16px; border-radius:16px; background:rgba(14,27,48,.82); border:1px solid var(--line-2);
-           -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); box-shadow:0 20px 40px rgba(0,0,0,.4); }
+  .float { position:absolute; padding:14px 16px; border-radius:16px; background:rgba(255,255,255,.88); border:1px solid var(--line-2);
+           -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); box-shadow:0 20px 40px rgba(16,24,40,.12); }
   .float.split { left:-64px; bottom:76px; width:230px; }
   .float.split .t { font-size:.8rem; color:var(--muted); font-weight:600; }
   .float.split .amt { font:700 1.3rem var(--f-head); margin:2px 0 10px; }
@@ -76,7 +76,7 @@
   .facts ul { list-style:none; margin:0; padding:8px; display:grid; grid-template-columns:repeat(4,1fr); }
   .facts li { padding:22px 20px; text-align:center; }
   .facts li + li { border-left:1px solid var(--line); }
-  .facts b { display:block; font:700 1.9rem/1.1 var(--f-head); color:var(--gold); }
+  .facts b { display:block; font:700 1.9rem/1.1 var(--f-head); color:var(--gold-text); }
   .facts span { color:var(--muted); font-weight:600; font-size:.95rem; }
   @media (max-width:760px) { .facts ul { grid-template-columns:1fr 1fr; } .facts li:nth-child(3) { border-left:0; }
     .facts li:nth-child(n+3) { border-top:1px solid var(--line); } }
@@ -89,8 +89,8 @@
   .compare li { display:flex; gap:12px; align-items:flex-start; color:var(--muted); }
   .compare li .ico { width:20px; height:20px; margin-top:3px; }
   .compare .bad h3, .compare .bad li .ico { color:var(--red); }
-  .compare .good { border-color:rgba(242,181,68,.5); background:linear-gradient(160deg,rgba(242,181,68,.10),rgba(255,255,255,.03)); }
-  .compare .good h3 { color:var(--gold); } .compare .good li { color:var(--ink); } .compare .good li .ico { color:var(--green); }
+  .compare .good { border-color:rgba(242,181,68,.5); background:linear-gradient(160deg,rgba(242,181,68,.10),rgba(255,255,255,.75)); }
+  .compare .good h3 { color:var(--gold-text); } .compare .good li { color:var(--ink); } .compare .good li .ico { color:var(--green); }
   @media (max-width:760px) { .compare { grid-template-columns:1fr; } }
 
   /* Bento features */
@@ -98,12 +98,12 @@
   .tile { padding:26px; display:flex; flex-direction:column; gap:10px; transition:border-color .2s, transform .2s var(--ease); }
   @media (hover:hover) { .tile:hover { border-color:rgba(242,181,68,.5); transform:translateY(-3px); } }
   .tile p { color:var(--muted); }
-  .tile .badge { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; color:var(--gold);
+  .tile .badge { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; color:var(--gold-text);
                  background:rgba(242,181,68,.12); border:1px solid rgba(242,181,68,.25); margin-bottom:6px; }
   .t-wide { grid-column:span 4; } .t-3 { grid-column:span 3; } .t-2 { grid-column:span 2; }
   .viz { margin-top:auto; padding-top:16px; display:grid; gap:10px; }
   .viz .r { display:grid; grid-template-columns:64px 1fr 92px; align-items:center; gap:12px; font-weight:600; font-size:.95rem; }
-  .viz .bar-t { height:10px; border-radius:10px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .viz .bar-t { height:10px; border-radius:10px; background:rgba(16,24,40,.08); overflow:hidden; }
   .viz .bar-t i { display:block; height:100%; border-radius:10px; background:linear-gradient(90deg,var(--gold),#f7d27e); }
   .viz .r span:last-child { text-align:right; font-variant-numeric:tabular-nums; }
   .viz .sum { display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:10px; color:var(--muted); font-weight:600; }
@@ -116,15 +116,15 @@
   .ptile { padding:26px; display:flex; flex-direction:column; gap:8px; transition:border-color .2s, transform .2s var(--ease); }
   @media (hover:hover) { .ptile:hover { border-color:rgba(242,181,68,.5); transform:translateY(-3px); } }
   .ptile p { color:var(--muted); }
-  .ptile .badge { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; color:var(--gold);
+  .ptile .badge { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; color:var(--gold-text);
                   background:rgba(242,181,68,.12); border:1px solid rgba(242,181,68,.25); margin-bottom:6px; }
   @media (max-width:900px) { .pgrid { grid-template-columns:1fr 1fr; } }
   @media (max-width:600px) { .pgrid { grid-template-columns:1fr; } }
   .bridge { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 24px; margin-top:28px; padding:22px 26px;
             text-decoration:none; color:var(--ink); border-color:rgba(242,181,68,.45);
-            background:linear-gradient(120deg,rgba(242,181,68,.14),rgba(24,54,93,.35)); transition:transform .2s var(--ease); }
+            background:linear-gradient(120deg,rgba(242,181,68,.14),rgba(227,234,243,.9)); transition:transform .2s var(--ease); }
   .bridge b { font-family:var(--f-head); }
-  .bridge .go { display:inline-flex; align-items:center; gap:6px; color:var(--gold); font:600 1rem var(--f-head); }
+  .bridge .go { display:inline-flex; align-items:center; gap:6px; color:var(--gold-text); font:600 1rem var(--f-head); }
   @media (hover:hover) { .bridge:hover { transform:translateY(-2px); } }
 
   /* Results tabs */
@@ -139,7 +139,7 @@
   .panel p { color:var(--muted); }
   .chart { display:flex; align-items:flex-end; gap:10px; height:150px; margin-top:26px; padding-bottom:4px; border-bottom:1px solid var(--line); }
   .chart i { flex:1; border-radius:8px 8px 3px 3px; background:linear-gradient(180deg,rgba(242,181,68,.95),rgba(242,181,68,.35)); }
-  .chart i.now { background:linear-gradient(180deg,var(--green),rgba(52,211,153,.35)); }
+  .chart i.now { background:linear-gradient(180deg,var(--green),rgba(14,122,79,.35)); }
   .chart-cap { display:flex; justify-content:space-between; color:var(--muted); font-size:.85rem; margin-top:8px; }
   .qs { list-style:none; padding:0; margin:28px 0 0; display:grid; gap:14px; }
   .qs li { display:flex; gap:12px; } .qs li .ico { color:var(--green); margin-top:3px; }
@@ -152,18 +152,18 @@
   .shots-nav { display:flex; gap:10px; }
   .round { width:48px; height:48px; border-radius:50%; border:1px solid var(--line-2); background:var(--glass); color:var(--ink);
            display:grid; place-items:center; cursor:pointer; transition:background .2s, border-color .2s; }
-  .round:hover { background:var(--gold); color:var(--gold-ink); border-color:var(--gold); }
+  .round:hover { background:var(--gold); color:var(--gold-ink); border-color:var(--gold-text); }
   .strip { display:flex; gap:22px; overflow-x:auto; scroll-snap-type:x mandatory; padding:6px 20px 24px; margin:0 -20px;
            scrollbar-width:none; }
   .strip::-webkit-scrollbar { display:none; }
   .strip figure { flex:0 0 auto; width:min(250px,64vw); margin:0; scroll-snap-align:start; }
   .strip img { border-radius:24px; aspect-ratio:9/16; width:100%; height:auto; border:1px solid var(--line-2);
-               box-shadow:0 24px 50px rgba(0,0,0,.45); background:var(--navy); }
+               box-shadow:0 24px 50px rgba(16,24,40,.14); background:var(--navy); }
   .strip figcaption { margin-top:14px; font:600 1rem var(--f-head); text-align:center; }
 
   /* Demo (reuses assets/demo.css) */
   #demo .demo-grid { gap:48px; }
-  #demo .try li b { background:rgba(242,181,68,.16); color:var(--gold); }
+  #demo .try li b { background:rgba(242,181,68,.16); color:var(--gold-text); }
   #demo .try li { color:var(--muted); } #demo .try li strong { color:var(--ink); }
   #demo .btn { margin-top:12px; }
 
@@ -186,19 +186,19 @@
   th { color:var(--muted); font:600 .82rem var(--f-head); letter-spacing:.06em; text-transform:uppercase; }
   tbody tr { border-top:1px solid var(--line); }
   td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
-  tfoot td { border-top:1px solid var(--line-2); font:700 1.05rem var(--f-head); color:var(--gold); }
+  tfoot td { border-top:1px solid var(--line-2); font:700 1.05rem var(--f-head); color:var(--gold-text); }
   td .pct { display:inline-block; height:6px; border-radius:6px; background:var(--gold); vertical-align:middle; margin-right:10px; opacity:.85; }
   @media (max-width:860px) { .example { grid-template-columns:1fr; } th, td { padding:12px 14px; } }
 
   /* Audience */
   .who { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
   .who li { display:flex; align-items:center; gap:10px; padding:12px 18px; border-radius:999px; font-weight:600; }
-  .who .ico { color:var(--gold); }
+  .who .ico { color:var(--gold-text); }
 
   /* Privacy */
   .privacy { display:grid; grid-template-columns:auto 1fr; gap:32px; align-items:center; padding:40px;
-             background:linear-gradient(140deg,rgba(24,54,93,.9),rgba(15,37,66,.6)); border-color:var(--line-2); }
-  .privacy .shield { width:92px; height:92px; color:var(--gold); stroke-width:1.5; }
+             background:linear-gradient(140deg,rgba(227,234,243,1),rgba(255,255,255,.85)); border-color:var(--line-2); }
+  .privacy .shield { width:92px; height:92px; color:var(--gold-text); stroke-width:1.5; }
   .privacy p { color:var(--muted); margin-top:12px; max-width:640px; }
   .privacy .btn { margin-top:22px; }
   @media (max-width:640px) { .privacy { grid-template-columns:1fr; padding:28px; } }
@@ -209,13 +209,13 @@
   .faq summary { list-style:none; cursor:pointer; padding:20px 24px; display:flex; justify-content:space-between; align-items:center; gap:16px;
                  font:600 1.05rem var(--f-head); min-height:56px; }
   .faq summary::-webkit-details-marker { display:none; }
-  .faq summary .ico { transition:transform .25s var(--ease); color:var(--gold); }
+  .faq summary .ico { transition:transform .25s var(--ease); color:var(--gold-text); }
   .faq details[open] summary .ico { transform:rotate(45deg); }
   .faq details p { padding:0 24px 22px; color:var(--muted); }
 
   /* Final CTA */
   .final { display:grid; grid-template-columns:1fr auto; gap:40px; align-items:center; padding:48px;
-           background:linear-gradient(135deg,rgba(242,181,68,.16),rgba(24,54,93,.5)); border-color:rgba(242,181,68,.45); }
+           background:linear-gradient(135deg,rgba(242,181,68,.16),rgba(227,234,243,.9)); border-color:rgba(242,181,68,.45); }
   .final h2 { font-size:clamp(1.9rem,3.8vw,2.8rem); }
   .final .play img { height:68px; margin-top:24px; }
   .final .note { color:var(--muted); margin-top:18px; font-size:.98rem; }
@@ -527,11 +527,11 @@
       <h2>Play with the app right here</h2>
       <p class="lede">The whole app, working, with example data: Arif, Nadia and Samir sharing two buses and a share (BO) account. Change anything; it all stays in this page.</p>
       <ul class="try">
-        <li><b>1</b><span>On <strong>Dashboard</strong>, tap a bar in the chart and switch <strong>Monthly / Half-yearly / Yearly / Fiscal yr</strong>. Tap a partner or an investment to open its page.</span></li>
-        <li><b>2</b><span>Open <strong>Return</strong>, type an amount and watch each partner's share update as you type. Tick <strong>With capital</strong> to see how selling an asset pays everyone back.</span></li>
-        <li><b>3</b><span>In <strong>Summary</strong>, open <strong>BO-DEMO-0001</strong>: holdings, average cost, cash and dividends. Tap <strong>+ Add activity</strong> to buy or sell shares.</span></li>
-        <li><b>4</b><span>On <strong>Investment</strong>, add money to a new investment, as a <strong>Business</strong> or a <strong>Share &amp; Stocks</strong> account.</span></li>
-        <li><b>5</b><span>Tap the <strong>A</strong> avatar for <strong>Profile &amp; settings</strong>: try dark mode, then open <strong>About</strong>.</span></li>
+        <li><b>1</b><span>On <strong>Home</strong>, a return is due: tap <strong>Record</strong> and watch the profit, this month's income and the chart update.</span></li>
+        <li><b>2</b><span>Tap the square <strong>+</strong> in the bottom bar, then <strong>Return received</strong>. Type an amount and each partner's share updates as you type. Tick <strong>With capital</strong> to see how closing an investment pays everyone back.</span></li>
+        <li><b>3</b><span>In <strong>Investments</strong>, the ring shows how much capital has come back. Open <strong>BO-DEMO-0001</strong> for holdings, average cost and dividends.</span></li>
+        <li><b>4</b><span>In <strong>Activity</strong>, switch between Everything, Payouts and Money in, or search by partner or investment.</span></li>
+        <li><b>5</b><span>In <strong>Partners</strong>, compare each partner's share of capital with their share of payouts. Tap the <strong>A</strong> avatar for settings, dark mode and About.</span></li>
       </ul>
       <button type="button" class="btn btn-ghost" data-reset>Reset the demo</button>
     </div>

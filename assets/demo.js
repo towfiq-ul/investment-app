@@ -6,7 +6,7 @@
   var root = document.getElementById('demo-app');
   if (!root) return;
 
-  var VERSION = 'v1.0.0(build 19)';
+  var VERSION = 'v1.0.0(build 21)';
   var PLAY = 'https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment';
   var COLORS = ['#2A78D6', '#EB6834', '#1BAF7A', '#EDA100', '#E87BA4'];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -32,7 +32,7 @@
   function money(paisa, decimals) {
     if (decimals === undefined) decimals = true;
     var neg = paisa < 0, v = Math.abs(paisa) / 100;
-    var s = v.toLocaleString('en-US', { minimumFractionDigits: decimals ? 2 : 0, maximumFractionDigits: decimals ? 2 : 0 });
+    var s = v.toLocaleString('en-IN', { minimumFractionDigits: decimals ? 2 : 0, maximumFractionDigits: decimals ? 2 : 0 });
     return (neg ? '-' : '') + '৳' + s;
   }
   function signed(p) { return (p > 0 ? '+' : '') + money(p); }
@@ -243,14 +243,14 @@
   function dueChip(d) { return '<span class="d-pill ' + (d.state === 'Overdue' ? 'bad' : d.state === 'Due' ? 'warn' : '') + '">' + d.state + '</span>'; }
 
   // ---------- UI state ----------
-  var stack, tab, kind, bar, showAll, toastTimer, dialog, theme, prefs, splashOn, filt, accTab, detKind, schedEdit;
+  var stack, tab, kind, bar, showAll, toastTimer, dialog, theme, prefs, splashOn, filt, accTab, detKind, schedEdit, sheetOpen, actMode, invFilt;
   var form, cform, tform;
   function resetUi() {
-    stack = ['main']; tab = 'dash'; kind = 'h'; bar = null; showAll = false; dialog = null; accTab = 'hold'; detKind = 'y'; schedEdit = null;
+    stack = ['main']; tab = 'home'; sheetOpen = false; actMode = 'all'; invFilt = 'open'; kind = 'h'; bar = null; showAll = false; dialog = null; accTab = 'hold'; detKind = 'y'; schedEdit = null;
     filt = { q: '', inv: 0, who: 0, status: '' };
     prefs = { autoBackup: true, reminders: true, summary: true, widget: false, lock: false, rated: false };
-    form = { inv: 2, from: NOW - 1, to: NOW - 1, amt: '19,800', cap: false, date: TODAY, notes: '' };
-    cform = { who: 1, inv: 'new', amt: '50,000', date: TODAY, newWho: '', newInv: 'Shop-DEMO-0001', type: 'biz' };
+    form = { inv: 2, from: NOW - 1, to: NOW - 1, amt: '6,500', cap: false, date: TODAY, dmode: 'today', custom: false, notes: '' };
+    cform = { who: 3, inv: 2, amt: '50,000', date: TODAY, dmode: 'today', newWho: '', newInv: 'Shop-DEMO-0001', type: 'biz' };
     resetTrade(3);
   }
   function resetTrade(acc) { tform = { acc: acc, kind: 'BUY', date: TODAY, stock: '', units: '', amt: '', notes: '' }; }
@@ -314,7 +314,7 @@
     }).join('');
   }
   function kindSeg(attr, current) {
-    return '<div class="d-seg">' + [['m', 'Monthly'], ['h', 'Half-yearly'], ['y', 'Yearly'], ['f', 'Fiscal yr']].map(function (k) {
+    return '<div class="d-seg">' + [['m', 'Month'], ['h', 'Half-year'], ['y', 'Year'], ['f', 'Fiscal yr']].map(function (k) {
       return '<button type="button" ' + attr + '="' + k[0] + '" aria-pressed="' + (current === k[0]) + '">' + k[1] + '</button>';
     }).join('') + '</div>';
   }
@@ -338,50 +338,106 @@
   function newOpt(sel, what) { return '<option value="new"' + (sel === 'new' ? ' selected' : '') + '>+ New ' + what + '</option>'; }
   function monthOpts(sel) { var o = ''; for (var m = NOW; m >= NOW - 23; m--) o += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + mName(m) + '</option>'; return o; }
 
-  // ---------- Dashboard ----------
-  function dashboard() {
-    var P = portfolio(), open = S.investments.filter(function (i) { return !isClosed(i.id); }).length, closed = S.investments.length - open;
-    var last = P.months[P.months.length - 1];
-    var html = '<div class="d-tiles">' +
-      tile('Capital invested', money(P.capital, false), open + ' open' + (closed ? ' · ' + closed + ' closed' : '')) +
-      tile('Paid to partners', money(P.paid), plural(P.count, 'return', 'returns')) +
-      tile('Cash yield so far', P.capital ? pct(P.paid / P.capital, 2) : '–', 'not annualised') +
-      tile(last ? 'Income, ' + mName(last.ym) : 'Latest income', last ? money(Math.round(total(last.by)), false) : '–', 'latest month') + '</div>';
-    var dues = S.investments.map(function (i) { return nextDue(i.id); }).filter(Boolean);
-    if (dues.length) html += card('Expected returns', '', dues.map(function (d) {
-      return '<button type="button" class="d-row" data-open="' + d.inv.id + '"><div><b>' + esc(d.inv.name) + '</b><small>' + period(d.from, d.to) + ' · due ' + day(d.date) +
-        (d.inv.expected ? ' · about ' + money(d.inv.expected, false) : '') + '</small></div>' + dueChip(d) + '</button>';
-    }).join(''));
-    var lm = P.months.filter(function (m) { return m.ym === NOW - 1; })[0];
-    if (lm) {
-      var prevM = P.months.filter(function (m) { return m.ym === NOW - 2; })[0], t = Math.round(total(lm.by)), ch = '';
-      if (prevM && total(prevM.by)) { var r = (t - total(prevM.by)) / Math.abs(total(prevM.by)); ch = '<p class="d-note ' + (r >= 0 ? 'up' : 'down') + '">' + (r >= 0 ? 'Up ' : 'Down ') + pct(Math.abs(r)) + ' on the month before</p>'; }
-      html += card(mName(NOW - 1) + ' summary', 'Also sent as a notification on the 1st of each month.', '<div class="d-kv big"><span>Profit</span><span class="up">' + money(t) + '</span></div>' +
-        S.investors.map(function (v) { var a = Math.round(lm.by[v.id] || 0); return a ? '<div class="d-line"><span>' + sw(v.id) + esc(v.name) + '</span><span>' + money(a) + '</span></div>' : ''; }).join('') + ch);
-    }
-    html += card('Monthly income by partner', 'Each return spread over the months it covers. Tap a bar.', legend() + chart(P.months));
+  // ---------- v2 view helpers (the app's v2 design) ----------
+  var ICON = {
+    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    invs: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    act: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    ppl: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
+    cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'
+  };
+  var FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function ic(n, s, w) { s = s || 22; return '<svg class="d-ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>'; }
+  function av(who, s) { s = s || 36; var v = find(S.investors, who); return '<span class="d-avt" style="width:' + s + 'px;height:' + s + 'px;font-size:' + Math.round(s * 0.42) + 'px;background:' + color(who) + '">' + esc((v ? v.name : '?').charAt(0).toUpperCase()) + '</span>'; }
+  function ownBar(by, h) { return '<div class="d-own" style="height:' + (h || 8) + 'px">' + S.investors.map(function (v) { var a = by[v.id] || 0; return a > 0 ? '<span style="flex:' + a + ';background:' + color(v.id) + '"></span>' : ''; }).join('') + '</div>'; }
+  function chipRow(attr, items, cur) { return '<div class="d-chiprow">' + items.map(function (k) { return '<button type="button" ' + attr + '="' + k[0] + '" aria-pressed="' + (String(cur) === String(k[0])) + '">' + k[1] + '</button>'; }).join('') + '</div>'; }
+  function seg(attr, items, cur) { return '<div class="d-seg">' + items.map(function (k) { return '<button type="button" ' + attr + '="' + k[0] + '" aria-pressed="' + (cur === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>'; }
+  function q(t) { return '<p class="d-q">' + t + '</p>'; }
+  function sign(p) { return p > 0 ? '+' + money(p, false) : money(p, false); }
+  function amtB(p) { return '<b class="d-amt ' + (p > 0 ? 'up' : p < 0 ? 'down' : '') + '">' + sign(p) + '</b>'; }
+  function abbr(i) { var x = find(S.investments, i); if (!x) return '?'; if (x.type === 'shares') return 'BO'; var d = x.name.match(/(\d)\D*$/); return x.name.charAt(0).toUpperCase() + (d ? d[1] : ''); }
+  function dayShort(isoDate) { var p = isoDate.split('-'); return (+p[2]) + ' ' + MONTHS[+p[1] - 1]; }
+  function daysBetween(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5); }
+  function bigAmt(attr, val) { return '<div class="d-bigamt"><label>Amount (৳)<span><i>৳</i><input inputmode="decimal" ' + attr + '="amt" value="' + esc(val) + '"></span></label></div>'; }
+  function allDues() { return S.investments.map(function (i) { return nextDue(i.id); }).filter(Boolean); }
+
+  // ---------- Home ----------
+  function dueCard(d) {
+    var late = d.state !== 'Upcoming', x = d.inv, about = x.expected ? ' · about ' + money(x.expected, false) : '';
+    var sub = d.state === 'Overdue' ? '<span class="down">Overdue ' + plural(daysBetween(d.date, TODAY), 'day', 'days') + '</span>' + about
+      : d.state === 'Due' ? (d.date === TODAY ? 'Due today' : 'Due since ' + dayShort(d.date)) + about : 'Due ' + dayShort(d.date) + about;
+    var quick = late && x.expected;
+    return '<div class="d-card"><div class="d-rowx"><span class="d-tag2' + (d.state === 'Overdue' ? ' warn' : '') + '">' + MONTHS[d.to % 12].toUpperCase() + '</span><div class="g"><b>' + esc(x.name) + '</b><small>' + sub + '</small></div>' +
+      (quick ? '' : '<button type="button" class="d-ibtn" data-recordo="' + x.id + '" aria-label="Record return for ' + esc(x.name) + '">' + ic('chev', 20) + '</button>') + '</div>' +
+      (quick ? '<div class="d-btns"><button type="button" class="d-primary" data-record="' + x.id + '">Record ' + money(x.expected, false) + ' received</button><button type="button" class="d-soft" data-recordo="' + x.id + '">Other amount</button></div>' : '') + '</div>';
+  }
+  function home() {
+    var P = portfolio();
+    function got(ym) { var t = 0, n = 0; P.splits.forEach(function (s) { if (s.sp && ymOf(s.r.date) === ym) { t += s.sp.profit; n++; } }); return { t: Math.round(t), n: n }; }
+    var dues = allDues(), waiting = dues.filter(function (d) { return ymOf(d.date) <= NOW; });
+    var now = got(NOW), last = got(NOW - 1), prev = got(NOW - 2);
+    var exp = now.t + waiting.reduce(function (a, d) { return a + (d.inv.expected || 0); }, 0), diff = last.t - prev.t;
+    var html = '<div class="d-hero2"><span class="d-m">Profit earned so far</span><span class="d-big">' + money(Math.round(P.paid), false) + '</span>' +
+      '<span class="d-m"><b class="up">' + (P.capital ? pct(P.paid / P.capital) : '–') + '</b> cash yield on ' + money(P.capital, false) + ' put in</span></div>';
+    html += '<div class="d-card"><div class="d-prow"><h4>' + FULL[NOW % 12] + ' so far</h4><small class="d-m">' + now.n + ' of ' + (now.n + waiting.length) + ' received</small></div>' +
+      '<div class="d-amtline"><span class="d-mid">' + money(now.t, false) + '</span>' + (exp > now.t ? '<span class="d-m">of about ' + money(exp, false) + ' expected</span>' : '') + '</div>' +
+      '<div class="d-prog"><span style="width:' + (exp ? Math.min(100, now.t / exp * 100) : 100).toFixed(1) + '%"></span></div>' +
+      '<div class="d-foot"><span>' + FULL[(NOW - 1) % 12] + ' ' + money(last.t, false) + '</span>' +
+      (prev.t ? '<span class="' + (diff >= 0 ? 'up' : 'down') + '">' + money(Math.abs(diff), false) + (diff >= 0 ? ' more' : ' less') + ' than ' + FULL[(NOW - 2) % 12] + '</span>' : '') + '</div></div>';
+    if (dues.length) html += '<p class="d-cap">Returns due</p>' + dues.map(dueCard).join('');
+    html += card('Income by month', 'Each return spread over the months it covers. Tap a bar.', legend() + chart(P.months));
     var list = periods(P.months, kind);
-    html += card('Profit by period', 'Profit or loss in each period, for everyone and per partner.', kindSeg('data-kind', kind) +
-      (list.length ? periodRows(list, showAll ? list.length : 4) : '<p class="d-muted">Add a return to see profit by period.</p>') +
-      (list.length > 4 ? '<button type="button" class="d-link" data-act="more">' + (showAll ? 'Show less' : 'Show all ' + list.length) + '</button>' : ''));
-    html += card('Share of capital vs share of payouts', 'Partners who joined later get less than their capital share. Tap a name.',
+    html += card('Profit by period', '', kindSeg('data-kind', kind) +
+      (list.length ? periodRows(list, showAll ? list.length : 3) : '<p class="d-muted">Add a return to see profit by period.</p>') +
+      (list.length > 3 ? '<button type="button" class="d-link" data-act="more">' + (showAll ? 'Show less' : 'Show all ' + list.length) + '</button>' : ''));
+    var caps = {}; S.investors.forEach(function (v) { caps[v.id] = P.byWho[v.id].cap; });
+    html += '<div class="d-card"><div class="d-prow"><h4>Who owns what</h4><button type="button" class="d-link" data-tab="ppl" style="padding:0">Partners</button></div>' + ownBar(caps, 10) +
       S.investors.map(function (v) {
-        var w = P.byWho[v.id], cs = P.capital ? w.cap / P.capital : 0, ps = P.paid ? w.pay / P.paid : 0;
-        return '<button type="button" class="d-row" data-partner="' + v.id + '" style="display:block"><b>' + sw(v.id) + esc(v.name) + '</b>' +
-          '<div class="d-pair" style="margin-top:4px"><span>Capital</span><div class="bar"><span style="width:' + (cs * 100).toFixed(1) + '%;background:' + color(v.id) + '"></span></div><span>' + pct(cs) + '</span>' +
-          '<span>Payouts</span><div class="bar"><span style="width:' + (ps * 100).toFixed(1) + '%;background:' + color(v.id) + ';opacity:.6"></span></div><span>' + pct(ps) + '</span></div></button>';
-      }).join(''));
-    html += card('Who owns each investment', 'Capital per investment, by partner. Tap one for details.', S.investments.map(function (i) {
-      var x = P.byInv[i.id]; if (!x.cap) return '';
-      return '<button type="button" class="d-row" data-open="' + i.id + '" style="display:block"><div class="d-prow"><b>' + esc(i.name) + '</b><small>' + money(x.cap, false) + '</small></div>' +
-        '<div class="d-own">' + S.investors.map(function (v) { var a = x.by[v.id] || 0; return a ? '<span style="width:' + (a / x.cap * 100).toFixed(2) + '%;background:' + color(v.id) + '"></span>' : ''; }).join('') + '</div></button>';
-    }).join(''));
-    return html;
+        var w = P.byWho[v.id]; if (!w.cap) return '';
+        return '<button type="button" class="d-rowx" data-partner="' + v.id + '">' + av(v.id) + '<div class="g"><b>' + esc(v.name) + '</b><small>' + money(w.cap, false) + ' in · ' + pct(w.cap / P.capital) + '</small></div>' + amtB(Math.round(w.pay)) + '</button>';
+      }).join('') + '</div>';
+    return html + '<p class="d-backed">' + ic('cloud', 16) + 'Backed up 2 minutes ago</p>';
   }
 
-  // ---------- Summary ----------
+  // ---------- Investments ----------
+  function investments() {
+    var P = portfolio();
+    var open = S.investments.filter(function (i) { return !isClosed(i.id); }), closed = S.investments.filter(function (i) { return isClosed(i.id); });
+    var list = invFilt === 'closed' ? closed : open;
+    var working = open.reduce(function (a, i) { return a + P.byInv[i.id].cap; }, 0), profit = list.reduce(function (a, i) { return a + P.byInv[i.id].profit; }, 0);
+    var html = chipRow('data-ifilt', [['open', 'Open · ' + open.length], ['closed', 'Closed · ' + closed.length]], invFilt) +
+      '<div class="d-foot" style="margin:0"><span>' + (invFilt === 'closed' ? 'History' : money(working, false) + ' working') + '</span><span class="up">' + sign(Math.round(profit)) + ' so far</span></div>';
+    html += list.map(function (i) {
+      var x = P.byInv[i.id], first = firstDate(i.id), mo = first ? monthsBetween(first) : 0, stats, sub, r;
+      if (i.type === 'shares') {
+        var B = book(i.id); r = B.moneyIn ? B.profit / B.moneyIn : 0;
+        sub = 'Share &amp; Stocks · ' + plural(B.holdings.length, 'stock', 'stocks');
+        stats = [['Money in', money(B.moneyIn, false)], ['Profit', sign(Math.round(B.profit))], ['Cash', money(B.cash, false)]];
+      } else {
+        r = x.cap ? x.profit / x.cap : 0;
+        sub = 'Business · ' + plural(Object.keys(x.by).length, 'partner', 'partners') + ' · ' + plural(mo, 'month', 'months');
+        stats = [['Capital', money(x.cap, false)], ['Returns', sign(Math.round(x.profit))], ['A month', money(Math.round(x.profit / Math.max(1, mo)), false)]];
+      }
+      var d = nextDue(i.id), p = Math.max(0, Math.min(100, Math.round(r * 100)));
+      var tag = isClosed(i.id) ? '<span class="d-pill">Closed</span>' : d && d.state !== 'Upcoming' ? '<span class="d-pill' + (d.state === 'Overdue' ? ' warn' : '') + '">' + d.state + '</span>' : '';
+      return '<button type="button" class="d-icard" data-open="' + i.id + '"><div class="d-rowx"><span class="d-ring" style="--p:' + p + '"><span>' + p + '%</span></span><div class="g"><b>' + esc(i.name) + '</b><small>' + sub + '</small></div>' + tag + '</div>' +
+        '<div class="d-stats">' + stats.map(function (s) { var c0 = s[1].charAt(0); return '<div><small>' + s[0] + '</small><b class="' + (c0 === '+' ? 'up' : c0 === '-' ? 'down' : '') + '">' + s[1] + '</b></div>'; }).join('') + '</div>' + ownBar(x.by, 6) + '</button>';
+    }).join('') || '<p class="d-muted">No closed investments yet. Tick “With capital” on a final return to close one.</p>';
+    return html + '<button type="button" class="d-dash" data-act="add-new">+ New investment</button><p class="d-note">Ring: share of capital earned back. Bar: who owns it.</p>';
+  }
+
+  // ---------- Activity ----------
   function matches(text) { return !filt.q || String(text).toLowerCase().indexOf(filt.q.toLowerCase()) >= 0; }
-  function summary() {
+  function evRow(attr, inv, sub, amtHtml) {
+    return '<button type="button" class="d-rowx" ' + attr + '><span class="d-tag2 soft">' + abbr(inv) + '</span><div class="g"><b>' + esc(nameOf(S.investments, inv)) + '</b><small>' + sub + '</small></div>' + amtHtml + '</button>';
+  }
+  function activity() {
     var P = portfolio();
     var invOk = function (inv) {
       if (filt.inv && inv !== filt.inv) return false;
@@ -390,64 +446,134 @@
       return true;
     };
     var pays = P.splits.filter(function (s) {
-      if (!invOk(s.r.inv)) return false;
-      if (filt.who && !(s.sp && s.sp.shares[filt.who] !== undefined)) return false;
-      var who = s.sp ? Object.keys(s.sp.shares).map(function (k) { return nameOf(S.investors, +k); }).join(' ') : '';
+      if (!s.sp || !invOk(s.r.inv)) return false;
+      if (filt.who && s.sp.shares[filt.who] === undefined) return false;
+      var who = Object.keys(s.sp.shares).map(function (k) { return nameOf(S.investors, +k); }).join(' ');
       return matches(nameOf(S.investments, s.r.inv) + ' ' + who + ' ' + s.r.notes);
     });
     var ins = S.contributions.filter(function (c) {
       return invOk(c.inv) && (!filt.who || c.who === filt.who) && matches(nameOf(S.investments, c.inv) + ' ' + nameOf(S.investors, c.who));
     }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    var allCount = P.splits.length + S.contributions.length, shown = pays.length + ins.length;
-    var inSum = ins.reduce(function (a, c) { return a + c.amt; }, 0), paidSum = pays.reduce(function (a, s) { return a + (s.sp ? s.sp.profit : 0); }, 0);
+    var trades = filt.who ? [] : S.trades.filter(function (t) { return invOk(t.inv) && matches(nameOf(S.investments, t.inv) + ' ' + t.stock + ' ' + t.notes + ' ' + KIND[t.kind]); });
+    var inSum = ins.reduce(function (a, c) { return a + c.amt; }, 0), paidSum = pays.reduce(function (a, s) { return a + s.sp.profit; }, 0);
     var filtering = filt.q || filt.inv || filt.who || filt.status;
 
-    var html = '<div class="d-card"><input type="search" data-q placeholder="Search investment, partner or notes" value="' + esc(filt.q) + '" aria-label="Search">' +
+    var html = seg('data-amode', [['all', 'Everything'], ['pay', 'Payouts'], ['in', 'Money in']], actMode) +
+      '<div class="d-form" style="gap:6px"><input type="search" data-q placeholder="Search investment, partner or notes" value="' + esc(filt.q) + '" aria-label="Search">' +
       '<div class="d-filters"><select data-filt="inv" aria-label="Investment"><option value="0">Investment ▾</option>' + opts(S.investments, filt.inv) + '</select>' +
       '<select data-filt="who" aria-label="Partner"><option value="0">Partner ▾</option>' + opts(S.investors, filt.who) + '</select>' +
-      '<select data-filt="status" aria-label="Open or closed"><option value="">Open / closed</option><option value="open"' + (filt.status === 'open' ? ' selected' : '') + '>Open</option><option value="closed"' + (filt.status === 'closed' ? ' selected' : '') + '>Closed</option></select></div>' +
-      (filtering ? '<p class="d-note">Showing ' + shown + ' of ' + allCount + ' entries · in ' + money(inSum, false) + ' · paid ' + money(paidSum) + ' <button type="button" class="d-link" data-act="clear">Clear</button></p>' : '') + '</div>';
+      '<select data-filt="status" aria-label="Open or closed"><option value="">Open / closed ▾</option><option value="open"' + (filt.status === 'open' ? ' selected' : '') + '>Open</option><option value="closed"' + (filt.status === 'closed' ? ' selected' : '') + '>Closed</option></select></div>' +
+      (filtering ? '<p class="d-note">Filtered <button type="button" class="d-link" data-act="clear" style="padding:0 0 0 6px">Clear</button></p>' : '') + '</div>';
+    html += '<div class="d-stat2"><div><small>Money in</small><b>' + money(inSum, false) + '</b></div><div><small>Profit paid</small><b class="up">' + sign(Math.round(paidSum)) + '</b></div></div>';
+    var none = '<p class="d-muted">Nothing matches the search and filters.</p>';
 
-    html += card('Partners', '', S.investors.filter(function (v) { return !filt.who || v.id === filt.who; }).map(function (v) {
-      var w = P.byWho[v.id];
-      return '<button type="button" class="d-row" data-partner="' + v.id + '"><div><b>' + sw(v.id) + esc(v.name) + '</b><small>' + money(w.cap, false) + ' · ' + pct(P.capital ? w.cap / P.capital : 0) + ' equity</small></div>' +
-        '<div class="d-r"><b>' + money(w.pay) + '</b><small>ROI ' + pct(w.cap ? w.pay / w.cap : 0, 2) + '</small></div></button>';
-    }).join(''));
-    html += card('Investments', '', S.investments.filter(function (i) { return invOk(i.id) && matches(i.name); }).map(function (i) {
-      var x = P.byInv[i.id], d = nextDue(i.id), sub;
-      if (i.type === 'shares') { var B = book(i.id); sub = 'Share & Stocks · cost held ' + money(B.costHeld, false) + ' · cash ' + money(B.cash, false); }
-      else sub = money(x.cap, false) + ' · ' + pct(x.cap ? x.profit / x.cap : 0) + ' so far' + (isClosed(i.id) ? ' · closed' : '');
-      return '<button type="button" class="d-row" data-open="' + i.id + '"><div><b>' + esc(i.name) + '</b><small>' + sub + '</small></div>' +
-        '<div class="d-r">' + (d && d.state !== 'Upcoming' ? dueChip(d) : '<b>' + money(x.profit) + '</b>') + '</div></button>';
-    }).join('') || '<p class="d-muted">Nothing matches the search and filters.</p>');
-    html += card('Payouts by return', 'Tap a return to see or delete it.', pays.slice(0, 12).map(function (s) {
-      var r = s.r, sp = s.sp; if (!sp) return '';
-      return '<button type="button" class="d-pay" data-ret="' + r.id + '"><div class="d-prow"><b>' + period(r.start, r.end) + '</b><b class="' + (r.amt < 0 ? 'down' : '') + '">' + money(r.amt) + '</b></div>' +
-        '<small>' + esc(nameOf(S.investments, r.inv)) + ' · ' + (r.share ? esc(r.notes) + ' · ' : '') + 'received ' + day(r.date) + (r.cap ? ' · with capital' : '') + '</small>' +
-        S.investors.map(function (v) { var a = sp.shares[v.id]; return a !== undefined ? '<div class="d-line"><span>' + sw(v.id) + esc(v.name) + '</span><span>' + money(a + (r.cap ? sp.caps[v.id] : 0)) + '</span></div>' : ''; }).join('') + '</button>';
-    }).join('') || '<p class="d-muted">Nothing matches the search and filters.</p>');
-    html += card('Money in', 'Tap an entry to delete it.', ins.slice(0, 12).map(function (c) {
-      return '<button type="button" class="d-row" data-contrib="' + c.id + '"><div><b>' + sw(c.who) + esc(nameOf(S.investors, c.who)) + '</b><small>' + day(c.date) + ' · ' + esc(nameOf(S.investments, c.inv)) + '</small></div><div class="d-r"><b>' + money(c.amt, false) + '</b></div></button>';
-    }).join('') || '<p class="d-muted">Nothing matches the search and filters.</p>');
+    if (actMode === 'pay') {
+      return html + '<p class="d-note" style="margin:0 2px">Tap a return to see or delete it.</p><div class="d-card d-list">' + pays.slice(0, 20).map(function (s) {
+        var r = s.r, sp = s.sp;
+        return '<button type="button" class="d-rowx col" data-ret="' + r.id + '"><div class="d-prow"><div class="g"><b>' + esc(nameOf(S.investments, r.inv)) + ' · ' + (r.share ? esc(r.notes) : period(r.start, r.end)) + '</b><small>Received ' + dayShort(r.date) + (r.cap ? ' · with capital' : '') + '</small></div>' + amtB(Math.round(sp.profit)) + '</div>' +
+          '<div class="d-pills2">' + S.investors.map(function (v) { var a = sp.shares[v.id]; return a !== undefined ? '<span>' + esc(v.name) + ' ' + sign(Math.round(a + (r.cap ? sp.caps[v.id] : 0))) + '</span>' : ''; }).join('') + '</div></button>';
+      }).join('') + '</div>' + (pays.length ? '' : none);
+    }
+    if (actMode === 'in') {
+      return html + (ins.length ? '<div class="d-card d-list">' + ins.slice(0, 20).map(function (c) {
+        return '<button type="button" class="d-rowx" data-contrib="' + c.id + '">' + av(c.who) + '<div class="g"><b>' + esc(nameOf(S.investors, c.who)) + '</b><small>' + esc(nameOf(S.investments, c.inv)) + ' · ' + dayShort(c.date) + '</small></div><b class="d-amt">' + money(c.amt, false) + '</b></button>';
+      }).join('') + '</div>' : none);
+    }
+    var ev = [];
+    pays.forEach(function (s) { if (!s.r.share) ev.push({ date: s.r.date, h: evRow('data-ret="' + s.r.id + '"', s.r.inv, 'Return · ' + period(s.r.start, s.r.end) + ' · ' + dayShort(s.r.date) + (s.r.cap ? ' · with capital' : ''), amtB(Math.round(s.sp.profit))) }); });
+    ins.forEach(function (c) { ev.push({ date: c.date, h: evRow('data-contrib="' + c.id + '"', c.inv, esc(nameOf(S.investors, c.who)) + ' put in · ' + dayShort(c.date), '<b class="d-amt">' + money(c.amt, false) + '</b>') }); });
+    trades.forEach(function (t) {
+      var a = t.kind === 'FEE' ? amtB(-t.amt) : t.kind === 'DIVIDEND' ? amtB(t.amt) : t.kind === 'BONUS' ? '<b class="d-amt">–</b>' : '<b class="d-amt">' + money(t.amt, false) + '</b>';
+      ev.push({ date: t.date, h: evRow('data-trade="' + t.id + '"', t.inv, KIND[t.kind] + (t.stock ? ' · ' + esc(t.stock) : '') + (t.units ? ' ' + t.units + ' units' : '') + (t.notes ? ' · ' + esc(t.notes) : '') + ' · ' + dayShort(t.date), a) });
+    });
+    ev.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    if (!ev.length) return html + none;
+    var out = '', cur = null, open = false;
+    ev.slice(0, 40).forEach(function (e) {
+      var ym = ymOf(e.date);
+      if (ym !== cur) { if (open) out += '</div>'; out += '<p class="d-cap">' + FULL[ym % 12] + ' ' + Math.floor(ym / 12) + '</p><div class="d-card d-list">'; cur = ym; open = true; }
+      out += e.h;
+    });
+    return html + out + (open ? '</div>' : '');
+  }
+
+  // ---------- Partners ----------
+  function partners() {
+    var P = portfolio();
+    var html = S.investors.map(function (v) {
+      var w = P.byWho[v.id], n = S.investments.filter(function (i) { return (P.byInv[i.id].by[v.id] || 0) > 0; }).length;
+      return '<button type="button" class="d-icard" data-partner="' + v.id + '"><div class="d-rowx">' + av(v.id, 40) + '<div class="g"><b>' + esc(v.name) + '</b><small>' + plural(n, 'investment', 'investments') + ' · owns ' + pct(P.capital ? w.cap / P.capital : 0) + '</small></div><span class="d-chev2">' + ic('chev', 20) + '</span></div>' +
+        '<div class="d-stats"><div><small>Capital</small><b>' + money(w.cap, false) + '</b></div><div><small>Payouts</small><b class="up">' + sign(Math.round(w.pay)) + '</b></div><div><small>ROI</small><b>' + pct(w.cap ? w.pay / w.cap : 0) + '</b></div></div></button>';
+    }).join('');
+    html += card('Share of capital vs share of payouts', 'Partners who joined later get less than their capital share. Tap a name.', S.investors.map(function (v) {
+      var w = P.byWho[v.id], cs = P.capital ? w.cap / P.capital : 0, ps = P.paid ? w.pay / P.paid : 0;
+      return '<button type="button" class="d-fair" data-partner="' + v.id + '"><div class="d-prow"><b>' + esc(v.name) + '</b><small class="d-m">' + pct(cs) + ' capital · ' + pct(ps) + ' payouts</small></div>' +
+        '<div class="d-bar2"><span style="width:' + (cs * 100).toFixed(1) + '%;background:' + color(v.id) + '"></span></div><div class="d-bar2"><span style="width:' + (ps * 100).toFixed(1) + '%;background:' + color(v.id) + ';opacity:.55"></span></div></button>';
+    }).join('') + '<p class="d-note">Top bar: capital share. Lighter bar: payout share.</p>');
+    html += '<p class="d-cap">Sharing</p><div class="d-card d-list">' +
+      '<button type="button" class="d-rowx" data-act="sharing"><span class="d-itile">' + ic('ppl', 20) + '</span><div class="g"><b>Partner sharing</b><small>Let a partner see chosen investments, read-only</small></div><span class="d-chev2">' + ic('chev', 20) + '</span></button>' +
+      '<button type="button" class="d-rowx" data-act="sharing"><span class="d-itile">' + ic('eye', 20) + '</span><div class="g"><b>Shared with me</b><small>Investments partners share with you</small></div><span class="d-chev2">' + ic('chev', 20) + '</span></button></div>';
     return html;
   }
 
-  // ---------- Investment tab ----------
-  function addInvestment() {
-    var isNew = cform.inv === 'new';
-    return '<div class="d-card"><h4>Add investment</h4><p class="d-muted">Record money a partner put in.</p>' +
-      '<label>Date<input type="date" data-c="date" value="' + cform.date + '" max="' + TODAY + '"></label>' +
-      '<label>Investor<select data-c="who">' + opts(S.investors, cform.who) + newOpt(cform.who, 'investor') + '</select></label>' +
-      (cform.who === 'new' ? '<label>New investor name<input data-c="newWho" placeholder="e.g. Rina" value="' + esc(cform.newWho) + '"></label>' : '') +
-      '<label>Amount (৳)<input inputmode="decimal" data-c="amt" value="' + esc(cform.amt) + '"></label>' +
-      '<label>Investment<select data-c="inv">' + opts(S.investments, cform.inv, function (i) { return !isClosed(i.id); }, invLabel) + newOpt(cform.inv, 'investment') + '</select></label>' +
-      (isNew ? '<label>New investment name<input data-c="newInv" placeholder="e.g. Shop-0001" value="' + esc(cform.newInv) + '"></label>' +
-        '<label>Kind of investment</label><div class="d-chips" style="grid-template-columns:1fr 1fr"><button type="button" data-ctype="biz" aria-pressed="' + (cform.type === 'biz') + '">Business</button><button type="button" data-ctype="shares" aria-pressed="' + (cform.type === 'shares') + '">Share &amp; Stocks</button></div>' +
-        (cform.type === 'shares' ? '<p class="d-note">A broker (BO) account. This amount is its first deposit. Buys, sells, dividends and fees are added in Return or on the account\'s page.</p>' : '') : '') +
-      '<button type="button" class="d-primary" data-act="save-c">Save investment</button><p class="d-note" style="text-align:center">Saved on this phone, then backed up to Google Drive</p></div>';
+  // ---------- + sheet and the add forms ----------
+  function sheetOpt(act, icon, t, s) { return '<button type="button" class="d-opt" data-act="' + act + '"><span class="d-itile">' + ic(icon, 20) + '</span><span class="g"><b>' + t + '</b><small>' + s + '</small></span><span class="d-chev2">' + ic('chev', 20) + '</span></button>'; }
+  function addSheet() {
+    var due = allDues().filter(function (d) { return d.state !== 'Upcoming'; })[0];
+    return '<div class="d-scrim" data-act="sheet-close"></div><div class="d-sheet" role="dialog" aria-modal="true" aria-label="What do you want to add?"><span class="grab"></span><h5>What do you want to add?</h5>' +
+      (due ? '<button type="button" class="d-opt hot" data-recordo="' + due.inv.id + '"><span class="d-tag2 warn">' + MONTHS[due.to % 12].toUpperCase() + '</span><span class="g"><b>Record ' + esc(due.inv.name) + '</b><small>' + (due.state === 'Overdue' ? 'Overdue' : 'Due now') + (due.inv.expected ? ' · about ' + money(due.inv.expected, false) : '') + '</small></span><span class="d-chev2">' + ic('chev', 20) + '</span></button>' : '') +
+      sheetOpt('add-ret', 'chart', 'Return received', 'Profit paid out, split by each partner\'s capital') +
+      sheetOpt('add-in', 'invs', 'Money put in', 'A partner put money into an investment') +
+      sheetOpt('add-new', 'plus', 'New investment', 'Start a bus, a shop or a share account') + '</div>';
   }
-
-  // ---------- Return tab ----------
+  function ownAfter() {
+    if (cform.inv === 'new') return '';
+    var x = portfolio().byInv[cform.inv]; if (!x) return '';
+    var by = {}, a = parseAmt(cform.amt) || 0, t = 0;
+    for (var k in x.by) by[k] = x.by[k];
+    if (cform.who !== 'new') by[cform.who] = (by[cform.who] || 0) + a;
+    for (var w in by) t += by[w];
+    if (!t) return '';
+    return '<div class="d-card"><div class="d-prow"><small class="d-m" style="font-weight:600">Ownership after this</small><small style="font-weight:600">' + money(t, false) + '</small></div>' + ownBar(by, 10) +
+      '<div class="d-legend" style="margin:8px 0 0">' + S.investors.map(function (v) { return by[v.id] ? '<span>' + sw(v.id) + esc(v.name) + ' ' + pct(by[v.id] / t, 0) + '</span>' : ''; }).join('') + '</div></div>';
+  }
+  function addMoneyIn() {
+    var openInv = S.investments.filter(function (i) { return !isClosed(i.id); });
+    if (cform.inv !== 'new' && !find(openInv, cform.inv)) cform.inv = openInv.length ? openInv[0].id : 'new';
+    var isNew = cform.inv === 'new';
+    var html = '<div class="d-form">' + q('Which investment?') + chipRow('data-cinv', openInv.map(function (i) { return [i.id, esc(i.name)]; }).concat([['new', '+ New']]), cform.inv);
+    if (isNew) html += '<label>New investment name<input data-c="newInv" placeholder="e.g. Shop-0001" value="' + esc(cform.newInv) + '"></label>' +
+      q('Kind of investment') + chipRow('data-ctype', [['biz', 'Business'], ['shares', 'Share &amp; Stocks']], cform.type) +
+      (cform.type === 'shares' ? '<p class="d-note">A broker (BO) account. This amount is its first deposit. Buys, sells, dividends and fees go in from the account\'s page.</p>' : '');
+    html += q('Who put money in?') + chipRow('data-cwho', S.investors.map(function (v) { return [v.id, esc(v.name)]; }).concat([['new', '+ New']]), cform.who);
+    if (cform.who === 'new') html += '<label>New partner name<input data-c="newWho" placeholder="e.g. Rina" value="' + esc(cform.newWho) + '"></label>';
+    html += bigAmt('data-c', cform.amt);
+    html += q('Date') + chipRow('data-cday', [['today', 'Today'], ['yest', 'Yesterday'], ['pick', 'Pick date']], cform.dmode) +
+      (cform.dmode === 'pick' ? '<input type="date" data-c="date" value="' + cform.date + '" max="' + TODAY + '" aria-label="Date">' : '');
+    html += '<div class="d-live-c">' + ownAfter() + '</div>';
+    return html + '<button type="button" class="d-primary" data-act="save-c">Save' + (isNew ? ' new investment' : '') + '</button><p class="d-note" style="text-align:center">Saved on this phone, then backed up to Google Drive</p></div>';
+  }
+  function perKey() { if (form.custom || form.to !== NOW - 1) return 'c'; var n = form.to - form.from + 1; return n === 1 ? '1' : n === 3 ? '3' : n === 6 ? '6' : 'c'; }
+  function addReturn() {
+    var openInv = S.investments.filter(function (i) { return !isClosed(i.id); });
+    if (!openInv.length) return card('Add return', '', '<p class="d-muted">There is no open investment. Add money to an investment first.</p>');
+    if (!find(openInv, form.inv)) form.inv = openInv[0].id;
+    var html = '<div class="d-form">' + q('Which investment?') + chipRow('data-fin', openInv.map(function (i) { return [i.id, esc(i.name)]; }), form.inv) + '<p class="d-note">Only open investments are listed.</p>';
+    if (isShares(form.inv)) {
+      if (tform.acc !== form.inv) resetTrade(form.inv);
+      return html + tradeFields() + '</div>';
+    }
+    var per = perKey(), nm = nameOf(S.investments, form.inv);
+    html += q('Period') + chipRow('data-per', [['1', FULL[(NOW - 1) % 12]], ['3', '3 months'], ['6', '6 months'], ['c', 'Custom']], per) +
+      (per === 'c' ? '<div class="d-two"><label>From<select data-f="from">' + monthOpts(form.from) + '</select></label><label>To<select data-f="to">' + monthOpts(form.to) + '</select></label></div>' : '<p class="d-note">' + period(form.from, form.to) + '</p>');
+    html += q('Date received') + chipRow('data-fday', [['today', 'Today'], ['yest', 'Yesterday'], ['pick', 'Pick date']], form.dmode) +
+      (form.dmode === 'pick' ? '<input type="date" data-f="date" value="' + form.date + '" max="' + TODAY + '" aria-label="Date received">' : '');
+    html += bigAmt('data-f', form.amt) + '<label>Notes (optional)<input data-f="notes" value="' + esc(form.notes) + '"></label>' +
+      '<label class="d-check"><input type="checkbox" data-f="cap"' + (form.cap ? ' checked' : '') + '> <span>With capital<br><small>Tick if this return also pays the capital back. The investment then closes and becomes history.</small></span></label>' +
+      (form.cap ? '<div class="d-warn">' + esc(nm) + ' will close. No more money in or returns can be added to it. Its records stay in Activity and the charts.</div>' : '') +
+      '<div class="d-live">' + returnPreview() + '</div>';
+    return html + '<button type="button" class="d-primary" data-act="save-r">' + (form.cap ? 'Save and close investment' : 'Save return') + '</button></div>';
+  }
   function returnPreview() {
     var amt = parseAmt(form.amt), box = '';
     if (!amt) return '<p class="d-muted">Enter the amount to see each partner\'s share.</p>';
@@ -466,25 +592,11 @@
     if (form.cap) box += '<div class="d-line d-tot"><span>Capital back ' + money(sp.capBack, false) + ' + ' + (sp.profit < 0 ? 'loss' : 'profit') + '</span><span class="' + (sp.profit < 0 ? 'down' : 'up') + '">' + money(Math.abs(sp.profit)) + '</span></div>';
     return box + '</div>';
   }
-  function addReturn() {
-    var openInv = S.investments.filter(function (i) { return !isClosed(i.id); });
-    if (!openInv.length) return card('Add return', '', '<p class="d-muted">There is no open investment. Add an investment first.</p>');
-    if (!find(openInv, form.inv)) form.inv = openInv[0].id;
-    var picker = '<label>Investment<select data-f="inv">' + opts(openInv, form.inv, null, invLabel) + '</select></label>';
-    if (isShares(form.inv)) {
-      if (tform.acc !== form.inv) resetTrade(form.inv);
-      return '<div class="d-card"><h4>Add return</h4><p class="d-muted">Only open investments are listed. A Share &amp; Stocks account takes buys, sells, dividends and fees.</p>' + picker + tradeFields() + '</div>';
-    }
-    var nm = nameOf(S.investments, form.inv);
-    return '<div class="d-card"><h4>Add return</h4><p class="d-muted">Only open investments are listed.</p>' + picker +
-      '<div class="d-two"><label>From<select data-f="from">' + monthOpts(form.from) + '</select></label><label>To<select data-f="to">' + monthOpts(form.to) + '</select></label></div>' +
-      '<label>Date received<input type="date" data-f="date" value="' + form.date + '" max="' + TODAY + '"></label>' +
-      '<label>Total return (৳)<input inputmode="decimal" data-f="amt" value="' + esc(form.amt) + '"></label>' +
-      '<label>Notes (optional)<input data-f="notes" value="' + esc(form.notes) + '"></label>' +
-      '<label class="d-check"><input type="checkbox" data-f="cap"' + (form.cap ? ' checked' : '') + '> <span>With capital<br><small>Tick if this return also pays the capital back. The investment then closes and becomes history.</small></span></label>' +
-      (form.cap ? '<div class="d-warn">' + esc(nm) + ' will close. No more investments or returns can be added to it. Its records stay in Summary and the charts.</div>' : '') +
-      '<div class="d-live">' + returnPreview() + '</div>' +
-      '<button type="button" class="d-primary" data-act="save-r">' + (form.cap ? 'Save and close investment' : 'Save return') + '</button></div>';
+  function recordDue(inv) {
+    var d = nextDue(inv); if (!d || !d.inv.expected) return;
+    if (!split(inv, TODAY, d.inv.expected, false)) { toast('Nobody had money in ' + d.inv.name + '.'); return; }
+    S.returns.push({ id: id(), inv: inv, start: d.from, end: d.to, date: TODAY, amt: d.inv.expected, cap: false, notes: '' });
+    sheetOpen = false; render(); toast('Return saved: ' + d.inv.name + ', ' + period(d.from, d.to) + ', ' + money(d.inv.expected, false));
   }
 
   // ---------- share activity form (TradeFields) ----------
@@ -665,21 +777,41 @@
   // ---------- render ----------
   function titleFor(r) {
     if (r === 'settings') return 'Profile & settings';
-    if (r === 'about') return 'About';
+    if (r === 'about') return 'About Investment';
+    if (r === 'add-in') return cform.inv === 'new' ? 'New investment' : 'Add money in';
+    if (r === 'add-ret') return 'Add return';
     if (r.indexOf('inv:') === 0 || r.indexOf('acc:') === 0) return nameOf(S.investments, +r.slice(4));
     if (r.indexOf('partner:') === 0) return nameOf(S.investors, +r.slice(8));
     if (r.indexOf('trade:') === 0) return 'Add activity';
     return 'Investment';
   }
   function bodyFor(r) {
-    if (r === 'main') return tab === 'dash' ? dashboard() : tab === 'sum' ? summary() : tab === 'inv' ? addInvestment() : addReturn();
+    if (r === 'main') return tab === 'home' ? home() : tab === 'invs' ? investments() : tab === 'act' ? activity() : partners();
     if (r === 'settings') return settings();
     if (r === 'about') return about();
+    if (r === 'add-in') return addMoneyIn();
+    if (r === 'add-ret') return addReturn();
     if (r.indexOf('inv:') === 0) return investmentDetail(+r.slice(4));
     if (r.indexOf('acc:') === 0) return accountPage(+r.slice(4));
     if (r.indexOf('partner:') === 0) return partnerDetail(+r.slice(8));
     if (r.indexOf('trade:') === 0) return tradeScreen(+r.slice(6));
     return '';
+  }
+  function head(r) {
+    if (r !== 'main') return '<div class="d-top"><button type="button" class="d-back" data-act="back" aria-label="Back">' + ic('back', 24) + '</button><span class="d-title">' + esc(titleFor(r)) + '</span></div>';
+    var avb = '<button type="button" class="d-av" data-act="settings" aria-label="Profile and settings">A</button>';
+    if (tab === 'home') {
+      var h = today.getHours(), hi = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      return '<div class="d-head"><div class="g"><small>' + today.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</small><b>' + hi + ', Arif</b></div>' +
+        '<button type="button" class="d-ibtn" data-act="bell" aria-label="Notifications">' + ic('bell') + '</button>' + avb + '</div>';
+    }
+    return '<div class="d-head"><div class="g"><b class="big">' + { invs: 'Investments', act: 'Activity', ppl: 'Partners' }[tab] + '</b></div>' + avb + '</div>';
+  }
+  function navBar() {
+    return '<nav class="d-nav" aria-label="Main">' + [['home', 'Home'], ['invs', 'Investments'], null, ['act', 'Activity'], ['ppl', 'Partners']].map(function (t) {
+      if (!t) return '<button type="button" class="d-plus" data-act="plus" aria-label="Add money in or a return">' + ic('plus', 27, 2.6) + '</button>';
+      return '<button type="button" class="d-navb" data-tab="' + t[0] + '" aria-label="' + t[1] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + ic(t[0], 19) + '</button>';
+    }).join('') + '</nav>';
   }
   function applyTheme() {
     var dark = theme === 'dark' || (theme === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -687,14 +819,9 @@
   }
   function render(scrollTop) {
     var body = bodyFor(route()), r = route(), main = r === 'main'; // a detail pops itself if its item was deleted
-    var top = main
-      ? '<div class="d-top"><span class="d-title">Investment</span><button type="button" class="d-av" data-act="settings" aria-label="Profile and settings">A</button></div>' +
-        '<div class="d-tabs" role="tablist">' + [['dash', 'Dashboard'], ['sum', 'Summary'], ['inv', 'Investment'], ['ret', 'Return']].map(function (t) {
-          return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>'
-      : '<div class="d-top"><button type="button" class="d-back" data-act="back" aria-label="Back">←</button><span class="d-title">' + esc(titleFor(r)) + '</span></div>';
     var old = root.querySelector('.d-body'), keep = old && !scrollTop ? old.scrollTop : 0;
     var toastEl = root.querySelector('.d-toast'), toastText = toastEl && toastEl.classList.contains('on') ? toastEl.textContent : '';
-    root.innerHTML = top + '<div class="d-body">' + body + '</div>' +
+    root.innerHTML = head(r) + '<div class="d-body' + (main ? ' main' : '') + '">' + body + '</div>' + (main ? navBar() : '') + (main && sheetOpen ? addSheet() : '') +
       (dialog ? '<div class="d-dialog" role="dialog" aria-modal="true"><div><h5>' + esc(dialog.title) + '</h5><p>' + esc(dialog.text) + '</p><div class="acts"><button type="button" data-act="dlg-cancel">Cancel</button><button type="button" data-act="dlg-ok" class="d-danger">' + esc(dialog.ok) + '</button></div></div></div>' : '') +
       (splashOn ? '<div class="d-splash" data-act="skip-splash">' + logo(true) + '<p>Track every investment and profit.<br>Split every return fairly between partners</p></div>' : '') +
       '<div class="d-toast' + (toastText ? ' on' : '') + '" role="status" aria-live="polite">' + esc(toastText) + '</div>';
@@ -749,10 +876,24 @@
   }
 
   root.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-tab],[data-kind],[data-dkind],[data-bar],[data-act],[data-open],[data-partner],[data-ret],[data-contrib],[data-trade],[data-tkind],[data-stock],[data-ctype],[data-pref],[data-theme],[data-acc]');
+    var t = e.target.closest('[data-tab],[data-kind],[data-dkind],[data-bar],[data-act],[data-open],[data-partner],[data-ret],[data-contrib],[data-trade],[data-tkind],[data-stock],[data-ctype],[data-pref],[data-theme],[data-acc],[data-ifilt],[data-amode],[data-cinv],[data-cwho],[data-cday],[data-fin],[data-per],[data-fday],[data-record],[data-recordo]');
     if (!t || !root.contains(t)) return;
     var ds = t.dataset;
-    if (ds.tab) { tab = ds.tab; bar = null; render(true); return; }
+    if (ds.tab) { tab = ds.tab; bar = null; sheetOpen = false; render(true); return; }
+    if (ds.ifilt) { invFilt = ds.ifilt; render(); return; }
+    if (ds.amode) { actMode = ds.amode; render(); return; }
+    if (ds.cinv) { cform.inv = ds.cinv === 'new' ? 'new' : +ds.cinv; render(); return; }
+    if (ds.cwho) { cform.who = ds.cwho === 'new' ? 'new' : +ds.cwho; render(); return; }
+    if (ds.cday) { cform.dmode = ds.cday; if (ds.cday !== 'pick') cform.date = ds.cday === 'yest' ? addDays(TODAY, -1) : TODAY; render(); return; }
+    if (ds.fin) { form.inv = +ds.fin; form.cap = false; render(); return; }
+    if (ds.per) { form.custom = ds.per === 'c'; if (ds.per !== 'c') { form.to = NOW - 1; form.from = NOW - +ds.per; } render(); return; }
+    if (ds.fday) { form.dmode = ds.fday; if (ds.fday !== 'pick') form.date = ds.fday === 'yest' ? addDays(TODAY, -1) : TODAY; render(); return; }
+    if (ds.record) { recordDue(+ds.record); return; }
+    if (ds.recordo) {
+      var dd = nextDue(+ds.recordo); sheetOpen = false;
+      if (dd) { form.inv = dd.inv.id; form.from = dd.from; form.to = dd.to; form.custom = false; form.amt = dd.inv.expected ? (dd.inv.expected / 100).toLocaleString('en-IN') : ''; form.date = TODAY; form.dmode = 'today'; form.cap = false; }
+      go('add-ret'); return;
+    }
     if (ds.kind) { kind = ds.kind; showAll = false; render(); return; }
     if (ds.dkind) { detKind = ds.dkind; render(); return; }
     if (ds.bar) { var b = +ds.bar; bar = bar === b ? null : b; render(); return; }
@@ -774,6 +915,13 @@
     if (ds.theme) { theme = ds.theme; render(); return; }
     var act = ds.act;
     if (act === 'back') back();
+    else if (act === 'plus') { sheetOpen = true; render(); }
+    else if (act === 'sheet-close') { sheetOpen = false; render(); }
+    else if (act === 'add-in') { sheetOpen = false; if (cform.inv === 'new') cform.inv = 0; go('add-in'); }
+    else if (act === 'add-new') { sheetOpen = false; cform.inv = 'new'; go('add-in'); }
+    else if (act === 'add-ret') { sheetOpen = false; go('add-ret'); }
+    else if (act === 'bell') toast('In the app, return reminders and partner news show here.');
+    else if (act === 'sharing') toast('Partner sharing works in the app, through Google Drive.');
     else if (act === 'settings') go('settings');
     else if (act === 'about') go('about');
     else if (act === 'more') { showAll = !showAll; render(); }
@@ -796,7 +944,7 @@
     else if (act === 'privacy') window.open('privacy-policy/', '_blank', 'noopener');
     else if (act === 'rate') { prefs.rated = true; window.open(PLAY, '_blank', 'noopener'); render(); }
     else if (act === 'add-activity') { resetTrade(+ds.inv); go('trade:' + ds.inv); }
-    else if (act === 'ret-for') { form.inv = +ds.inv; form.cap = false; stack = ['main']; tab = 'ret'; render(true); }
+    else if (act === 'ret-for') { form.inv = +ds.inv; form.cap = false; go('add-ret'); }
     else if (act === 'edit-sched') { var x = find(S.investments, +route().slice(4)); schedEdit = { every: x.every || 1, payDay: x.payDay || 10, expected: x.expected ? String(x.expected / 100) : '' }; render(); }
     else if (act === 'cancel-sched') { schedEdit = null; render(); }
     else if (act === 'remove-sched') { var y = find(S.investments, +route().slice(4)); y.every = null; y.payDay = null; y.expected = null; render(); toast('Return schedule removed'); }
@@ -808,7 +956,7 @@
     }
     else if (act === 'save-t') {
       if (!saveTrade()) return;
-      if (route().indexOf('trade:') === 0) { accTab = 'act'; back(); } else render();
+      if (route().indexOf('trade:') === 0) { accTab = 'act'; back(); } else { stack = ['main']; tab = 'act'; actMode = 'all'; render(true); }
       toast('Activity saved');
     }
     else if (act === 'save-c') {
@@ -825,7 +973,7 @@
       var msg = (isNewInv ? 'New investment ' + nameOf(S.investments, inv) + ': ' : 'Investment saved: ') + nameOf(S.investors, who) + ' ' + money(a, false);
       cform.who = who; cform.inv = inv; cform.newWho = ''; cform.newInv = ''; cform.type = 'biz';
       form.inv = inv; form.cap = false;
-      tab = 'sum'; render(true); toast(msg);
+      stack = ['main']; tab = 'invs'; invFilt = 'open'; render(true); toast(msg);
     } else if (act === 'save-r') {
       var amt = parseAmt(form.amt);
       if (!amt) { toast('Enter an amount greater than 0.'); return; }
@@ -835,7 +983,7 @@
       S.returns.push({ id: id(), inv: form.inv, start: form.from, end: form.to, date: form.date, amt: amt, cap: form.cap, notes: form.notes });
       var m2 = form.cap ? 'Return saved. The investment is now closed.' : 'Return saved';
       if (form.cap) { var openOne = S.investments.filter(function (i) { return !isClosed(i.id) && i.type !== 'shares'; })[0]; form.inv = openOne ? openOne.id : form.inv; form.cap = false; }
-      form.notes = ''; tab = 'dash'; render(true); toast(m2);
+      form.notes = ''; stack = ['main']; tab = 'home'; render(true); toast(m2);
     }
   });
   root.addEventListener('input', function (e) {
@@ -848,8 +996,8 @@
       var live = root.querySelector('.d-live'); if (live) live.innerHTML = returnPreview();
     }
     if (d.c) {
-      if (d.c === 'who' || d.c === 'inv') { cform[d.c] = el.value === 'new' ? 'new' : +el.value; render(); }
-      else cform[d.c] = el.value;
+      cform[d.c] = el.value;
+      if (d.c === 'amt') { var lc = root.querySelector('.d-live-c'); if (lc) lc.innerHTML = ownAfter(); }
     }
     if (d.t) {
       tform[d.t] = el.value;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a1424">
+<meta name="theme-color" content="#F7F6F2">
 <title>What's new in Investment</title>
 <meta name="description" content="Every version and build of the Investment app, newest first, with what each one added.">
 <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
@@ -16,21 +16,21 @@
   .jump { list-style:none; display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:0 0 40px; }
   .jump a { display:inline-flex; align-items:center; min-height:44px; min-width:44px; justify-content:center; padding:8px 14px;
             border-radius:12px; background:var(--glass); border:1px solid var(--line); color:var(--ink); text-decoration:none; font:600 .95rem var(--f-head); }
-  .jump a:hover { border-color:var(--gold); color:var(--gold); }
+  .jump a:hover { border-color:var(--gold-text); color:var(--gold-text); }
   .timeline { list-style:none; margin:0; padding:0 0 96px 28px; position:relative; display:grid; gap:22px; }
   .timeline::before { content:""; position:absolute; left:7px; top:10px; bottom:96px; width:2px; background:linear-gradient(var(--gold),rgba(242,181,68,.1)); }
   .rel { position:relative; padding:26px 28px; background:var(--glass); border:1px solid var(--line); border-radius:var(--radius); scroll-margin-top:90px; }
   .rel::before { content:""; position:absolute; left:-27px; top:32px; width:14px; height:14px; border-radius:50%; background:var(--bg); border:3px solid var(--gold); }
-  .rel.latest { border-color:rgba(242,181,68,.5); background:linear-gradient(140deg,rgba(242,181,68,.12),rgba(255,255,255,.03)); }
+  .rel.latest { border-color:rgba(242,181,68,.5); background:linear-gradient(140deg,rgba(242,181,68,.12),rgba(255,255,255,.75)); }
   .rel.latest::before { background:var(--gold); box-shadow:0 0 0 6px rgba(242,181,68,.2); }
   .rel .head { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
-  .rel h2 { font-size:1.3rem; } .rel h2 .b { color:var(--gold); }
+  .rel h2 { font-size:1.3rem; } .rel h2 .b { color:var(--gold-text); }
   .rel .date { color:var(--muted); font-weight:600; }
   .rel .tag { font:700 .72rem/1 var(--f-head); letter-spacing:.06em; text-transform:uppercase; padding:6px 10px; border-radius:999px; }
-  .rel .tag.now { background:var(--green); color:#052e1f; }
-  .rel .tag.store { background:rgba(242,181,68,.16); color:var(--gold); border:1px solid rgba(242,181,68,.4); }
+  .rel .tag.now { background:var(--green); color:#FFFFFF; }
+  .rel .tag.store { background:rgba(242,181,68,.16); color:var(--gold-text); border:1px solid rgba(242,181,68,.4); }
   .rel .theme { margin-top:10px; font:600 1.05rem var(--f-head); color:var(--ink); }
-  .rel ul { margin:14px 0 0; padding-left:20px; display:grid; gap:8px; color:#cdd6e2; }
+  .rel ul { margin:14px 0 0; padding-left:20px; display:grid; gap:8px; color:#3A4556; }
   .rel ul b { color:var(--ink); }
   .rel .gap { margin-top:14px; color:var(--muted); font-size:.92rem; font-style:italic; }
   .page-head code { font:.9em ui-monospace,Menlo,monospace; background:var(--glass-2); padding:2px 6px; border-radius:6px; color:var(--ink); }
