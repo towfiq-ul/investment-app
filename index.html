@@ -34,6 +34,8 @@
   .kicker { color:var(--gold); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; margin:0 0 6px; }
   .sub { color:var(--muted); max-width:640px; margin:0 0 32px; font-size:1.05rem; }
   .center { text-align:center; } .center .sub { margin-left:auto; margin-right:auto; }
+  :focus-visible { outline:3px solid var(--gold); outline-offset:3px; border-radius:6px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; } }
 
   /* Top bar */
   .bar { background:rgba(15,37,66,.92); position:sticky; top:0; z-index:1000;
@@ -50,7 +52,9 @@
   .bar .menu-btn svg { width:22px; height:22px; }
   .bar .menu-btn .x { display:none; }
   .bar.open .menu-btn .x { display:block; } .bar.open .menu-btn .lines { display:none; }
-  .bar nav .nav-beta { display:none; }
+  .bar nav { align-items:center; }
+  .bar nav .nav-beta { padding:8px 16px; border-radius:10px; background:var(--gold); color:#18365D; font-weight:700; }
+  .bar nav .nav-beta:hover { color:#18365D; filter:brightness(1.07); }
   @media (max-width:700px) {
     .bar .menu-btn { display:inline-flex; }
     .bar nav { display:none; position:absolute; top:100%; left:0; right:0; flex-direction:column; gap:0;
@@ -64,21 +68,22 @@
   /* Hero */
   .hero { background:linear-gradient(160deg,var(--navy-2),var(--navy) 60%,#1f4677); color:#fff; padding:56px 0 0; overflow:hidden; }
   .hero .wrap { display:grid; grid-template-columns:1.1fr .9fr; gap:32px; align-items:end; }
-  .hero h1 { font-size:clamp(2.1rem,5.2vw,3.3rem); line-height:1.1; margin:0 0 16px; }
+  .hero h1 { font-size:clamp(1.9rem,4.4vw,2.9rem); line-height:1.15; margin:0 0 16px; text-wrap:balance; letter-spacing:-.01em; }
   .hero h1 em { font-style:normal; color:var(--gold); }
   .hero p.lead { font-size:1.15rem; color:#d7e1ee; margin:0 0 28px; max-width:520px; }
   .hero .copy { padding-bottom:64px; }
   .pills { display:flex; flex-wrap:wrap; gap:8px; margin:24px 0 0; padding:0; list-style:none; }
   .pills li { border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:4px 12px; font-size:.85rem; color:#d7e1ee; }
-  .qr { display:flex; align-items:center; gap:16px; margin-top:28px; padding:12px 18px 12px 12px; width:fit-content;
-         background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:16px; text-decoration:none; color:#fff; }
-  .qr:hover, .qr:focus-visible { background:rgba(255,255,255,.14); }
-  .qr .code { width:104px; height:104px; border-radius:10px; background:#fff; padding:4px; flex:none; }
-  .qr strong { display:block; font-size:1.05rem; }
+  .qr { display:flex; align-items:center; gap:20px; margin-top:8px; padding:14px 22px 14px 14px; width:fit-content;
+         background:rgba(255,255,255,.10); border:2px solid var(--gold); border-radius:20px; text-decoration:none; color:#fff;
+         box-shadow:0 0 0 6px rgba(242,181,68,.12), 0 18px 40px rgba(0,0,0,.3); }
+  .qr:hover, .qr:focus-visible { background:rgba(255,255,255,.16); }
+  .qr .code { width:150px; height:150px; border-radius:12px; background:#fff; padding:6px; flex:none; }
+  .qr strong { display:block; font-size:1.25rem; }
   .qr span { display:block; color:#cfd9e6; font-size:.88rem; line-height:1.45; }
   .qr .badge { width:auto; height:54px; margin:2px 0 -8px -8px; padding:0; background:none; border-radius:0; }
   .play-mobile { display:none; margin-top:20px; }
-  .play-mobile img { height:64px; width:auto; margin-left:-9px; }
+  .play-mobile img { height:76px; width:auto; margin-left:-10px; }
   @media (max-width:700px) { .play-mobile { display:block; } }
   @media (max-width:700px) { .qr { display:none; } }
   .phone { justify-self:center; width:min(320px,80vw); border-radius:28px 28px 0 0; overflow:hidden;
@@ -113,7 +118,9 @@
   .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
   @media (max-width:900px) { .grid { grid-template-columns:repeat(2,1fr); } }
   @media (max-width:560px) { .grid { grid-template-columns:1fr; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; box-shadow:var(--shadow); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; box-shadow:var(--shadow);
+          transition:transform .2s ease-out, border-color .2s; }
+  @media (hover:hover) { .card:hover { transform:translateY(-3px); border-color:var(--gold); } }
   .card .ic { width:44px; height:44px; border-radius:12px; background:rgba(242,181,68,.18); display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
   .card .ic svg { width:24px; height:24px; stroke:var(--gold); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .card h3 { margin:0 0 6px; font-size:1.08rem; }
@@ -153,7 +160,8 @@
            font-size:1.3rem; line-height:1; cursor:pointer; box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center; }
   .arrow:hover, .arrow:focus-visible { background:var(--navy); color:#fff; border-color:var(--navy); }
   .dots { display:flex; gap:8px; }
-  .dots button { width:10px; height:10px; border-radius:999px; border:0; padding:0; background:var(--line); cursor:pointer; transition:width .3s, background .3s; }
+  .dots button { position:relative; width:10px; height:10px; border-radius:999px; border:0; padding:0; background:var(--line); cursor:pointer; transition:width .3s, background .3s; }
+  .dots button::after { content:""; position:absolute; inset:-17px -4px; }
   .dots button[aria-current="true"] { width:28px; background:var(--gold); }
   .hint { color:var(--muted); font-size:.85rem; text-align:center; margin:0; }
   .carousel.on + .hint { display:none; }
@@ -198,7 +206,8 @@
 
   /* Who */
   .who { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; padding:0; list-style:none; margin:0; }
-  .who li { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:8px 16px; }
+  .who li { display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:8px 16px; }
+  .who svg { width:20px; height:20px; flex:none; stroke:var(--gold); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 
   /* Privacy */
   .privacy { background:var(--navy); color:#fff; border-radius:18px; padding:32px; display:grid; grid-template-columns:auto 1fr; gap:24px; align-items:center; }
@@ -217,6 +226,8 @@
   /* CTA + footer */
   .cta { text-align:center; }
   .cta .btns { justify-content:center; }
+  .cta-badge img { height:72px; width:auto; }
+  .cta-note { color:var(--muted); font-size:.95rem; margin:8px 0 0; }
   footer { border-top:1px solid var(--line); padding:24px 0 40px; color:var(--muted); font-size:.92rem; }
   footer .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; }
   footer a { color:var(--muted); text-decoration:none; }
@@ -269,7 +280,7 @@
       <a href="#demo">Try it</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
-      <a class="nav-beta" href="invite/beta-user/">Become a beta user</a>
+      <a class="nav-beta" href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment">Download</a>
     </nav>
     <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
       <svg class="lines" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -281,26 +292,22 @@
 <section class="hero">
   <div class="wrap">
     <div class="copy">
-      <h1>Shared investments.<br><em>Fair returns.</em> No spreadsheet.</h1>
+      <h1>Track every investment and profit.<br><em>Split every return fairly between partners.</em></h1>
       <p class="lead">Track your own investments and your family's, or pool money with partners into a bus, a shop or
-        any shared asset. Investment records who put in what, splits every return fairly down to the last paisa, and
-        shows your profit or loss month by month, half-year by half-year and year by year.</p>
-      <div class="btns">
-        <a class="btn gold" href="invite/beta-user/">Become a beta user</a>
-        <a class="btn ghost" href="#how">See how it works</a>
-      </div>
-      <ul class="pills">
-        <li>Android 8.0+</li><li>Taka (৳)</li><li>Works offline</li><li>Your data stays yours</li>
-      </ul>
-      <a class="play-mobile" href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a>
+        any shared asset. Investment splits every return fairly down to the last paisa and shows your profit or loss
+        month by month and year by year.</p>
       <a class="qr" href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment">
-        <img class="code" src="assets/play-qr.svg" alt="QR code for Investment on Google Play" width="104" height="104">
+        <img class="code" src="assets/play-qr.svg" alt="QR code for Investment on Google Play" width="150" height="150">
         <div>
           <strong>Scan to download</strong>
           <span>Point your Android phone's camera<br>at the code to open Google Play.</span>
           <img class="badge" src="assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250">
         </div>
       </a>
+      <a class="play-mobile" href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a>
+      <ul class="pills">
+        <li>Free</li><li>Android 8.0+</li><li>Taka (৳)</li><li>Works offline</li><li>Your data stays yours</li>
+      </ul>
     </div>
     <div class="hero-shots">
     <div class="carousel" id="shots" aria-roledescription="carousel" aria-label="App screenshots">
@@ -446,10 +453,11 @@
 
 <section class="cta alt">
   <div class="wrap">
-    <h2>Help shape Investment</h2>
-    <p class="sub" style="margin-left:auto;margin-right:auto">Investment is in early access on Google Play. Join as a beta user, try it with your own
-      partnership, and tell us what you think.</p>
-    <div class="btns"><a class="btn navy" href="invite/beta-user/">Become a beta user</a></div>
+    <h2>Ready to try it with your own numbers?</h2>
+    <p class="sub" style="margin-left:auto;margin-right:auto">Investment is free on Google Play for every Android phone
+      (8.0 or newer). Install it, sign in with Google and add your first investment in minutes.</p>
+    <div class="btns"><a class="cta-badge" href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250" loading="lazy"></a></div>
+    <p class="cta-note">Want new features first? <a href="invite/beta-user/">Become a beta user</a>.</p>
   </div>
 </section>
 
@@ -481,8 +489,8 @@
     <h2>Anyone who invests together</h2>
     <p class="sub">If more than one person puts money into the same thing, Investment keeps it fair.</p>
     <ul class="who">
-      <li>🚌 Bus &amp; transport owners</li><li>🏪 Shop &amp; small business partners</li><li>👨‍👩‍👧 Families tracking their investments</li>
-      <li>🤝 Friends pooling money</li><li>🏠 Shared property &amp; rentals</li><li>🚜 Farm &amp; equipment co-owners</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M7 21v-3M17 21v-3"/><circle cx="8" cy="14.5" r=".6"/><circle cx="16" cy="14.5" r=".6"/></svg>Bus &amp; transport owners</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8M10 21v-5h4v5"/></svg>Shop &amp; small business partners</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="6" r="2.5"/><circle cx="16" cy="6" r="2.5"/><path d="M4 21v-6a4 4 0 0 1 8 0v6M12 21v-6a4 4 0 0 1 8 0v6"/></svg>Families tracking their investments</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12l4-4 4 2 4-3 4 3 4 2M6 8v8l5 4 2-2M18 10v6l-5 4"/></svg>Friends pooling money</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6"/></svg>Shared property &amp; rentals</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="4"/><circle cx="18" cy="18" r="2.5"/><path d="M7 13V7h7l2 6h4v5M11 7v6h9"/></svg>Farm &amp; equipment co-owners</li>
     </ul>
   </div>
 </section>
@@ -533,7 +541,7 @@
         <p>Scan the code with your Android phone's camera, or tap the badge on your phone. Free, and it stays free.</p>
         <a class="get-badge" href="https://play.google.com/store/apps/details?id=com.advancedinventorybd.investment"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a>
         <div class="get-beta">
-          <span>Now in early access. Become a beta user to download it first.</span>
+          <span>Want new features first? Become a beta user and get each new version before everyone else.</span>
           <a class="btn gold" href="invite/beta-user/">Become a beta user</a>
         </div>
       </div>
