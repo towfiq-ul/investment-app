@@ -132,7 +132,8 @@
   .tscroll tr + tr td { border-top:1px solid var(--line); }
   .tscroll td { color:#3A4556; }
   .tscroll td:first-child { color:var(--ink); font-weight:600; }
-  .dsteps { list-style:none; padding:0 !important; counter-reset:d; gap:14px !important; }
+  .dsteps { list-style:none; padding:0 !important; counter-reset:d; gap:14px !important; grid-template-columns:minmax(0,1fr); }
+  .dsteps li { min-width:0; } .dsteps code { overflow-wrap:anywhere; }
   .dsteps li { counter-increment:d; position:relative; padding:20px 22px 20px 74px; background:var(--glass); border:1px solid var(--line); border-radius:16px; }
   .dsteps li::before { content:counter(d); position:absolute; left:20px; top:18px; width:38px; height:38px; border-radius:11px;
                        display:grid; place-items:center; background:var(--gold); color:var(--gold-ink); font:700 1rem var(--f-head); }

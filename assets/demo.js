@@ -80,6 +80,9 @@
     b1.forEach(function (t, i) { var m = NOW - (12 - i); S.returns.push({ inv: 1, start: m, end: m, date: iso(m + 1, 10), amt: t * TAKA, cap: false, notes: '' }); });
     b2.forEach(function (t, i) { var m = NOW - (8 - i); S.returns.push({ inv: 2, start: m, end: m, date: iso(m + 1, 10), amt: t * TAKA, cap: false, notes: '' }); });
     S.returns = S.returns.filter(function (r) { return r.date <= TODAY; });
+    // Leave Bus-DEMO-0002's latest month unpaid, so on any date Home has a return due to Record.
+    var last2 = S.returns.filter(function (r) { return r.inv === 2; }).pop();
+    S.returns = S.returns.filter(function (r) { return r !== last2; });
     S.returns.forEach(function (r, i) { r.id = i + 1; });
   }
 
@@ -375,7 +378,7 @@
     var quick = late && x.expected;
     return '<div class="d-card"><div class="d-rowx"><span class="d-tag2' + (d.state === 'Overdue' ? ' warn' : '') + '">' + MONTHS[d.to % 12].toUpperCase() + '</span><div class="g"><b>' + esc(x.name) + '</b><small>' + sub + '</small></div>' +
       (quick ? '' : '<button type="button" class="d-ibtn" data-recordo="' + x.id + '" aria-label="Record return for ' + esc(x.name) + '">' + ic('chev', 20) + '</button>') + '</div>' +
-      (quick ? '<div class="d-btns"><button type="button" class="d-primary" data-record="' + x.id + '">Record ' + money(x.expected, false) + ' received</button><button type="button" class="d-soft" data-recordo="' + x.id + '">Other amount</button></div>' : '') + '</div>';
+      (quick ? '<div class="d-btns"><button type="button" class="d-primary" data-record="' + x.id + '" aria-label="Record ' + money(x.expected, false) + ' received">Record ' + money(x.expected, false) + '</button><button type="button" class="d-soft" data-recordo="' + x.id + '">Other amount</button></div>' : '') + '</div>';
   }
   function home() {
     var P = portfolio();
